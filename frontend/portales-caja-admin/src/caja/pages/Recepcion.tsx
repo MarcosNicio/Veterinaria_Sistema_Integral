@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import { CalendarClock, DoorOpen, LogIn, XCircle } from 'lucide-react'
-import { useStore } from '../store'
+import { hoyISO, useStore } from '../store'
 import { useLookups } from '../components/lookups'
+import { textoError } from '../../shared/api'
 import { useAgendar } from '../components/AgendarContext'
-import { consultorios, hoyISO, veterinarios } from '../data/mock'
 import { toMin, HORA_APERTURA, HORA_CIERRE } from '../components/AgendarModal'
 import type { Cita, EstadoCita } from '../types'
 import { Badge, Button, Card, Empty, Modal, PageHeader, Tabs, money, inputCls } from '../../shared/ui'
@@ -16,7 +16,8 @@ const columnas: { estado: EstadoCita; titulo: string }[] = [
 ]
 
 function PasarAConsultorio({ cita, onClose }: { cita: Cita; onClose: () => void }) {
-  const { citas, actualizarCita } = useStore()
+  const { citas, actualizarCita, consultorios } = useStore()
+  const [error, setError] = useState('')
   const [id, setId] = useState<number | ''>(cita.idConsultorio ?? '')
   const ocupados = new Set(citas.filter((c) => c.estado === 'EN_ATENCION' && c.id !== cita.id).map((c) => c.idConsultorio))
   return (
@@ -26,9 +27,10 @@ function PasarAConsultorio({ cita, onClose }: { cita: Cita; onClose: () => void 
         <option value="">Selecciona consultorio…</option>
         {consultorios.map((c) => <option key={c.id} value={c.id} disabled={ocupados.has(c.id)}>{c.nombre} · {c.tipo}{ocupados.has(c.id) ? ' (ocupado)' : ''}</option>)}
       </select>
+      {error && <p className="mt-3 text-sm text-red-600" role="alert">{error}</p>}
       <div className="mt-5 flex justify-end gap-2">
         <Button variant="ghost" onClick={onClose}>Cancelar</Button>
-        <Button disabled={!id} onClick={() => { actualizarCita(cita.id, { estado: 'EN_ATENCION', idConsultorio: Number(id) }); onClose() }}>Pasar a atención</Button>
+        <Button disabled={!id} onClick={async () => { try { await actualizarCita(cita.id, { estado: 'EN_ATENCION', idConsultorio: Number(id) }); onClose() } catch (e) { setError(textoError(e)) } }}>Pasar a atención</Button>
       </div>
     </Modal>
   )
@@ -40,10 +42,14 @@ function Tablero() {
   const agendar = useAgendar()
   const [pasar, setPasar] = useState<Cita | null>(null)
   const [cancelar, setCancelar] = useState<Cita | null>(null)
+  const [motivo, setMotivo] = useState('')
+  const [aviso, setAviso] = useState('')
+  const ejecutar = async (fn: () => Promise<void>) => { setAviso(''); try { await fn() } catch (e) { setAviso(textoError(e)) } }
   const hoy = citas.filter((c) => c.fecha === hoyISO() && c.estado !== 'CANCELADA').sort((a, b) => a.hora.localeCompare(b.hora))
 
   return (
     <>
+      {aviso && <p className="mb-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">{aviso}</p>}
       <div className="grid gap-4 lg:grid-cols-4">
         {columnas.map((col) => {
           const items = hoy.filter((c) => c.estado === col.estado)
@@ -61,7 +67,7 @@ function Tablero() {
                     <p className="text-xs text-slate-400">Estimado {money(c.costoEstimado)}</p>
                     <div className="mt-2 flex flex-wrap gap-1.5">
                       {c.estado === 'PENDIENTE' && <>
-                        <Button className="!px-2 !py-1 text-xs" onClick={() => actualizarCita(c.id, { estado: 'EN_SALA_ESPERA' })}><LogIn size={13} /> Marcar llegada</Button>
+                        <Button className="!px-2 !py-1 text-xs" onClick={() => ejecutar(() => actualizarCita(c.id, { estado: 'EN_SALA_ESPERA' }))}><LogIn size={13} /> Marcar llegada</Button>
                         <Button variant="secondary" className="!px-2 !py-1 text-xs" onClick={() => agendar(c)}><CalendarClock size={13} /> Reagendar</Button>
                         <Button variant="danger" className="!px-2 !py-1 text-xs" onClick={() => setCancelar(c)}><XCircle size={13} /> Cancelar</Button>
                       </>}
@@ -84,9 +90,10 @@ function Tablero() {
       {cancelar && (
         <Modal title="Cancelar cita" onClose={() => setCancelar(null)}>
           <p className="text-sm">¿Cancelar la cita de <b>{L.mascota(cancelar.idMascota)?.nombre}</b> ({cancelar.hora})? Esta acción liberará el horario del veterinario.</p>
+          <input className={`${inputCls} mt-3`} placeholder="Motivo de la cancelación" maxLength={255} value={motivo} onChange={(e) => setMotivo(e.target.value)} />
           <div className="mt-5 flex justify-end gap-2">
             <Button variant="ghost" onClick={() => setCancelar(null)}>Volver</Button>
-            <Button onClick={() => { actualizarCita(cancelar.id, { estado: 'CANCELADA' }); setCancelar(null) }} className="!bg-red-600 hover:!bg-red-700">Cancelar cita</Button>
+            <Button disabled={!motivo.trim()} onClick={() => ejecutar(async () => { await actualizarCita(cancelar.id, { estado: 'CANCELADA', motivo }); setCancelar(null); setMotivo('') })} className="!bg-red-600 hover:!bg-red-700">Cancelar cita</Button>
           </div>
         </Modal>
       )}
@@ -94,11 +101,11 @@ function Tablero() {
   )
 }
 
-const bloqueos = [{ idVeterinario: 12, desde: '14:00', hasta: '15:00', motivo: 'Capacitación' }]
+const bloqueos: { idVeterinario: number; desde: string; hasta: string; motivo: string }[] = []
 const PX = 1.2 // px por minuto
 
 function Agenda() {
-  const { citas } = useStore()
+  const { citas, veterinarios, consultorios } = useStore()
   const L = useLookups()
   const agendar = useAgendar()
   const [vista, setVista] = useState<'dia' | 'semana'>('dia')

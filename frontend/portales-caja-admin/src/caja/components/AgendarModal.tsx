@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { AlertTriangle, Check } from 'lucide-react'
-import { useStore } from '../store'
-import { consultorios, hoyISO, precioPara, servicios, veterinarios } from '../data/mock'
+import { hoyISO, useStore } from '../store'
+import { textoError } from '../../shared/api'
 import type { Cita, Especie } from '../types'
 import { Button, Field, Modal, inputCls, money } from '../../shared/ui'
 
@@ -27,7 +27,9 @@ export function conflictos(citas: Cita[], nueva: { id?: number; fecha: string; h
 }
 
 export default function AgendarModal({ cita, onClose }: { cita?: Cita; onClose: () => void }) {
-  const { clientes, mascotas, citas, guardarCita, guardarCliente, guardarMascota } = useStore()
+  const { clientes, mascotas, citas, guardarCita, guardarCliente, guardarMascota, servicios, veterinarios, consultorios, precioPara } = useStore()
+  const [errorEnvio, setErrorEnvio] = useState('')
+  const [guardando, setGuardando] = useState(false)
   const editando = !!cita
   const [paso, setPaso] = useState(editando ? 3 : 1)
 
@@ -37,41 +39,48 @@ export default function AgendarModal({ cita, onClose }: { cita?: Cita; onClose: 
   const [busq, setBusq] = useState('')
   const [alta, setAlta] = useState(false)
   const [nuevoCli, setNuevoCli] = useState({ nombre: '', telefono: '', email: '' })
-  const [nuevaMasc, setNuevaMasc] = useState<{ nombre: string; especie: Especie; raza: string; pesoKg: string }>({ nombre: '', especie: 'Perro', raza: '', pesoKg: '' })
+  const [nuevaMasc, setNuevaMasc] = useState<{ nombre: string; especie: Especie; raza: string; pesoKg: string; sexo: 'MACHO' | 'HEMBRA' }>({ nombre: '', especie: 'Perro', raza: '', pesoKg: '', sexo: 'MACHO' })
 
   // Paso 2
-  const [idServicio, setIdServicio] = useState<number>(cita?.idServicio ?? servicios[0].id)
+  const [idServicio, setIdServicio] = useState<number>(cita?.idServicio ?? servicios[0]?.id ?? 0)
   // Paso 3
   const [fecha, setFecha] = useState(cita?.fecha ?? hoyISO())
   const [hora, setHora] = useState(cita?.hora ?? '12:00')
-  const [idVet, setIdVet] = useState<number>(cita?.idVeterinario ?? veterinarios[0].id)
+  const [idVet, setIdVet] = useState<number>(cita?.idVeterinario ?? veterinarios[0]?.id ?? 0)
   const [idCons, setIdCons] = useState<number | ''>(cita?.idConsultorio ?? '')
 
   const resultados = useMemo(() => clientes.filter((c) => (c.nombre + c.telefono).toLowerCase().includes(busq.toLowerCase())), [clientes, busq])
   const mascotasCli = mascotas.filter((m) => m.idCliente === idCliente)
   const mascota = mascotas.find((m) => m.id === idMascota)
-  const servicio = servicios.find((s) => s.id === idServicio)!
+  const servicio = servicios.find((s) => s.id === idServicio) ?? servicios[0]
+  if (!servicio) return <Modal title="Agendar cita" onClose={onClose}><p className="text-sm">No hay servicios registrados.</p></Modal>
   const costo = mascota ? precioPara(idServicio, mascota.especie, mascota.pesoKg) : servicio.precioBase
 
   const errores = conflictos(citas, { id: cita?.id, fecha, hora, duracionMin: servicio.duracionMin, idVeterinario: idVet, idConsultorio: idCons || null })
 
   const paso1Valido = alta ? nuevoCli.nombre && nuevoCli.telefono && nuevaMasc.nombre && nuevaMasc.pesoKg : idCliente && idMascota
 
-  function siguiente() {
+  async function siguiente() {
+    setErrorEnvio('')
     if (paso === 1 && alta) {
-      const cid = guardarCliente({ ...nuevoCli, idUsuario: null, responsables: [] })
-      const mid = guardarMascota({ idCliente: cid, nombre: nuevaMasc.nombre, especie: nuevaMasc.especie, raza: nuevaMasc.raza || 'Mestizo', pesoKg: Number(nuevaMasc.pesoKg), edad: '—' })
-      setIdCliente(cid); setIdMascota(mid); setAlta(false)
+      try {
+        const cid = await guardarCliente({ ...nuevoCli, idUsuario: null, responsables: [] })
+        const mid = await guardarMascota({ idCliente: cid, nombre: nuevaMasc.nombre, especie: nuevaMasc.especie, raza: nuevaMasc.raza || 'Mestizo', pesoKg: Number(nuevaMasc.pesoKg), edad: '—', sexo: nuevaMasc.sexo })
+        setIdCliente(cid); setIdMascota(mid); setAlta(false)
+      } catch (e) { setErrorEnvio(textoError(e)); return }
     }
     setPaso(paso + 1)
   }
 
-  function guardar() {
-    guardarCita({
+  async function guardar() {
+    setGuardando(true); setErrorEnvio('')
+    try {
+    await guardarCita({
       id: cita?.id, fecha, hora, duracionMin: servicio.duracionMin, idCliente: Number(idCliente), idMascota: Number(idMascota),
       idServicio, idVeterinario: idVet, idConsultorio: idCons || null, estado: cita?.estado ?? 'PENDIENTE', costoEstimado: costo, origen: cita?.origen ?? 'MOSTRADOR',
     })
     onClose()
+    } catch (e) { setErrorEnvio(textoError(e)) } finally { setGuardando(false) }
   }
 
   return (
@@ -117,9 +126,10 @@ export default function AgendarModal({ cita, onClose }: { cita?: Cita; onClose: 
                 <Field label="Nombre de la mascota"><input className={inputCls} value={nuevaMasc.nombre} onChange={(e) => setNuevaMasc({ ...nuevaMasc, nombre: e.target.value })} /></Field>
                 <Field label="Especie">
                   <select className={inputCls} value={nuevaMasc.especie} onChange={(e) => setNuevaMasc({ ...nuevaMasc, especie: e.target.value as Especie })}>
-                    {['Perro', 'Gato', 'Ave', 'Conejo', 'Otro'].map((x) => <option key={x}>{x}</option>)}
+                    {['Perro', 'Gato', 'Otra'].map((x) => <option key={x}>{x}</option>)}
                   </select>
                 </Field>
+                <Field label="Sexo"><select className={inputCls} value={nuevaMasc.sexo} onChange={(e) => setNuevaMasc({ ...nuevaMasc, sexo: e.target.value as 'MACHO' | 'HEMBRA' })}><option value="MACHO">Macho</option><option value="HEMBRA">Hembra</option></select></Field>
                 <Field label="Raza"><input className={inputCls} value={nuevaMasc.raza} onChange={(e) => setNuevaMasc({ ...nuevaMasc, raza: e.target.value })} /></Field>
                 <Field label="Peso (kg)"><input className={inputCls} type="number" min="0" step="0.1" value={nuevaMasc.pesoKg} onChange={(e) => setNuevaMasc({ ...nuevaMasc, pesoKg: e.target.value })} /></Field>
               </div>
@@ -172,12 +182,13 @@ export default function AgendarModal({ cita, onClose }: { cita?: Cita; onClose: 
         </div>
       )}
 
+      {errorEnvio && <p className="mt-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">{errorEnvio}</p>}
       <div className="mt-6 flex justify-between">
         <Button variant="ghost" onClick={() => (paso === 1 || (editando && paso === 3) ? onClose() : setPaso(paso - 1))}>{paso === 1 || (editando && paso === 3) ? 'Cancelar' : '← Atrás'}</Button>
         {paso < 3 ? (
           <Button onClick={siguiente} disabled={paso === 1 && !paso1Valido}>Siguiente →</Button>
         ) : (
-          <Button onClick={guardar} disabled={errores.length > 0 || !idCliente || !idMascota}>{editando ? 'Guardar cambios' : 'Confirmar cita'}</Button>
+          <Button onClick={guardar} disabled={guardando || errores.length > 0 || !idCliente || !idMascota}>{editando ? 'Guardar cambios' : 'Confirmar cita'}</Button>
         )}
       </div>
     </Modal>

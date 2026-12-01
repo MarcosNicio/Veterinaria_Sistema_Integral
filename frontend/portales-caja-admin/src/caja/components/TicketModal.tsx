@@ -1,14 +1,13 @@
-import { useState } from 'react'
-import { Download, Mail, Printer } from 'lucide-react'
+import { Download, Printer } from 'lucide-react'
 import type { Orden } from '../types'
 import { TASA_IVA } from '../types'
 import { calcTotales } from '../store'
 import { useLookups } from './lookups'
 import { Button, Modal, fechaHora, money } from '../../shared/ui'
+import { descargarPdf } from '../../shared/api'
 
 export default function TicketModal({ orden, cambio = 0, onClose, titulo }: { orden: Orden; cambio?: number; onClose: () => void; titulo?: string }) {
   const L = useLookups()
-  const [enviado, setEnviado] = useState(false)
   const t = calcTotales(orden.detalles)
   const cliente = L.cliente(orden.idCliente)
   const mascota = L.mascota(orden.idMascota)
@@ -55,11 +54,11 @@ export default function TicketModal({ orden, cambio = 0, onClose, titulo }: { or
       {orden.folioRecibo && (
         <div className="mt-5 flex flex-wrap justify-center gap-2">
           <Button onClick={() => window.print()}><Printer size={15} /> Imprimir ticket</Button>
-          <Button variant="secondary" onClick={() => window.print()}><Download size={15} /> Descargar PDF</Button>
-          <Button variant="secondary" disabled={!cliente?.email || enviado} onClick={() => setEnviado(true)}><Mail size={15} /> {enviado ? `Enviado a ${cliente?.email}` : 'Reenviar por correo'}</Button>
+          <Button variant="secondary" onClick={() => descargarPdf(`/api/pagos/${orden.pagos[orden.pagos.length - 1].id}/pdf`, `recibo-${orden.folioRecibo}.pdf`).catch(() => window.print())}><Download size={15} /> Descargar PDF</Button>
+          
         </div>
       )}
-      {orden.folioRecibo && <p className="mt-2 text-center text-xs text-slate-400">En “Imprimir” elige “Guardar como PDF” para descargar el comprobante.</p>}
+      {orden.folioRecibo && <p className="mt-2 text-center text-xs text-slate-400">El recibo se envía al cliente por correo cuando la orden se liquida.</p>}
     </Modal>
   )
 }

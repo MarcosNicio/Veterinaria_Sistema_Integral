@@ -7,7 +7,7 @@ import { Button, Card, Confirm, Empty, Field, Modal, PageHeader, Pill, Table, in
 import { useToast } from '../../shared/toast'
 import PersonalTabs from './PersonalTabs'
 
-const roles: Rol[] = ['ADMIN', 'VETERINARIO', 'CAJERO', 'CLIENTE']
+const roles: Rol[] = ['VETERINARIO', 'CAJERO']
 const rolTone = { ADMIN: 'violet', VETERINARIO: 'sky', CAJERO: 'amber', CLIENTE: 'slate' } as const
 
 function UsuarioModal({ usuario, onClose }: { usuario?: Usuario; onClose: () => void }) {
@@ -52,7 +52,7 @@ function UsuarioModal({ usuario, onClose }: { usuario?: Usuario; onClose: () => 
       <div className="mt-5 flex justify-end gap-2">
         <Button variant="ghost" onClick={onClose}>Cancelar</Button>
         <Button disabled={errores.length > 0} onClick={() => {
-          saveUsuario({ id: usuario?.id, correo: f.correo, rol: f.rol, activo: f.activo, nombre: f.nombre, apellidos: f.apellidos, telefono: f.telefono, cedula: esPersonal ? f.cedula : undefined, especialidades: esPersonal ? f.especialidades : undefined })
+          saveUsuario({ id: usuario?.id, password: f.password || undefined, correo: f.correo, rol: f.rol, activo: f.activo, nombre: f.nombre, apellidos: f.apellidos, telefono: f.telefono, cedula: esPersonal ? f.cedula : undefined, especialidades: esPersonal ? f.especialidades : undefined })
           toast(usuario ? 'Usuario actualizado.' : 'Usuario creado.')
           onClose()
         }}>Guardar</Button>

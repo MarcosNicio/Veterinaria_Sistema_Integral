@@ -3,6 +3,7 @@ import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { AlertTriangle, BarChart3, Bell, Building2, CalendarRange, Home, LogOut, Package, PawPrint, Search, ShieldCheck, Tags, User, Users } from 'lucide-react'
 import { useAdmin } from '../store'
 import { ToastProvider } from '../../shared/toast'
+import { useAuth } from '../../shared/auth'
 
 const nav = [
   { to: '/admin/inicio', label: 'Inicio', icon: Home, match: ['/admin/inicio'] },
@@ -12,7 +13,7 @@ const nav = [
   { to: '/admin/clinica', label: 'Configuración Clínica', icon: Building2, match: ['/admin/clinica'] },
   { to: '/admin/citas', label: 'Monitor Global de Citas', icon: CalendarRange, match: ['/admin/citas'] },
   { to: '/admin/auditoria', label: 'Auditoría Pagos y Notif.', icon: ShieldCheck, match: ['/admin/auditoria'] },
-  { to: '/admin/reportes', label: 'Reportes y Analítica', icon: BarChart3, match: ['/admin/reportes'], fase2: true },
+  { to: '/admin/reportes', label: 'Reportes y Analítica', icon: BarChart3, match: ['/admin/reportes'] },
 ]
 
 function BuscadorGlobal() {
@@ -53,6 +54,7 @@ function BuscadorGlobal() {
 
 function Topbar() {
   const navigate = useNavigate()
+  const { cerrarSesion } = useAuth()
   const { productos, notifs } = useAdmin()
   const [campana, setCampana] = useState(false)
   const [menu, setMenu] = useState(false)
@@ -91,7 +93,7 @@ function Topbar() {
           {menu && (
             <div className="absolute right-0 mt-2 w-56 rounded-xl border border-slate-200 bg-white py-1 shadow-xl">
               <button onClick={() => { setMenu(false); navigate('/admin/perfil') }} className="flex w-full items-center gap-2 px-4 py-2 text-sm hover:bg-slate-50"><User size={15} /> Mi perfil y seguridad</button>
-              <button onClick={() => navigate('/')} className="flex w-full items-center gap-2 px-4 py-2 text-sm text-red-600 hover:bg-red-50"><LogOut size={15} /> Cerrar sesión</button>
+              <button onClick={() => { cerrarSesion(); navigate('/') }} className="flex w-full items-center gap-2 px-4 py-2 text-sm text-red-600 hover:bg-red-50"><LogOut size={15} /> Cerrar sesión</button>
             </div>
           )}
         </div>
@@ -109,17 +111,17 @@ export default function AdminLayout() {
         <aside className="flex w-64 shrink-0 flex-col bg-slate-900 text-slate-300">
           <div className="flex items-center gap-2 px-5 py-4 text-white"><PawPrint /><span className="font-bold">VetClínica</span><span className="ml-auto rounded bg-brand-600 px-1.5 text-[10px] font-semibold uppercase">Admin</span></div>
           <nav className="flex-1 space-y-1 px-3 py-2">
-            {nav.map(({ to, label, icon: Icon, match, fase2 }) => {
+            {nav.map(({ to, label, icon: Icon, match }) => {
               const activo = match.some((m) => pathname.startsWith(m))
               return (
                 <Link key={to} to={to} className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition ${activo ? 'bg-white/15 text-white' : 'hover:bg-white/10'}`}>
                   <Icon size={18} /><span className="flex-1">{label}</span>
-                  {fase2 && <span className="rounded bg-violet-400/20 px-1.5 text-[10px] font-semibold text-violet-300">Fase 2</span>}
+                  
                 </Link>
               )
             })}
           </nav>
-          <p className="px-5 py-4 text-xs text-slate-500">Portal administrativo · Fase 1</p>
+          <p className="px-5 py-4 text-xs text-slate-500">Portal administrativo</p>
         </aside>
         <div className="flex min-w-0 flex-1 flex-col">
           <Topbar />

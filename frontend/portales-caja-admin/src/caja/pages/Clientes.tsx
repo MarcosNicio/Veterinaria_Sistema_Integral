@@ -3,19 +3,25 @@ import { FileText, Pencil, Plus, ShieldCheck, Trash2 } from 'lucide-react'
 import { useStore } from '../store'
 import type { Cliente, Especie, Mascota } from '../types'
 import { Button, Card, Empty, Field, Modal, PageHeader, inputCls } from '../../shared/ui'
+import { textoError } from '../../shared/api'
 
 function ClienteModal({ cliente, onClose }: { cliente?: Cliente; onClose: () => void }) {
   const { guardarCliente, guardarMascota, mascotas } = useStore()
   const [f, setF] = useState({ nombre: cliente?.nombre ?? '', telefono: cliente?.telefono ?? '', email: cliente?.email ?? '', responsivaUrl: cliente?.responsivaUrl ?? '' })
   const [resp, setResp] = useState(cliente?.responsables ?? [])
-  const [mascs, setMascs] = useState<{ nombre: string; especie: Especie; raza: string; pesoKg: string; edad: string }[]>([])
+  const [mascs, setMascs] = useState<{ nombre: string; especie: Especie; raza: string; pesoKg: string; edad: string; sexo: 'MACHO' | 'HEMBRA' }[]>([])
+  const [error, setError] = useState('')
+  const [guardando, setGuardando] = useState(false)
   const existentes = mascotas.filter((m) => m.idCliente === cliente?.id)
   const valido = f.nombre.trim() && f.telefono.trim()
 
-  function guardar() {
-    const id = guardarCliente({ id: cliente?.id, nombre: f.nombre, telefono: f.telefono, email: f.email, idUsuario: cliente?.idUsuario ?? null, responsivaUrl: f.responsivaUrl || undefined, responsables: resp })
-    mascs.filter((m) => m.nombre.trim()).forEach((m) => guardarMascota({ idCliente: id, nombre: m.nombre, especie: m.especie, raza: m.raza || 'Mestizo', pesoKg: Number(m.pesoKg) || 0, edad: m.edad || '—' }))
+  async function guardar() {
+    setGuardando(true); setError('')
+    try {
+    const id = await guardarCliente({ id: cliente?.id, nombre: f.nombre, telefono: f.telefono, email: f.email, idUsuario: cliente?.idUsuario ?? null, responsivaUrl: f.responsivaUrl || undefined, responsables: resp })
+    for (const m of mascs.filter((x) => x.nombre.trim())) await guardarMascota({ idCliente: id, nombre: m.nombre, especie: m.especie, raza: m.raza || 'Mestizo', pesoKg: Number(m.pesoKg) || 0, edad: m.edad || '—', sexo: m.sexo })
     onClose()
+    } catch (e) { setError(textoError(e)) } finally { setGuardando(false) }
   }
 
   return (
@@ -25,7 +31,7 @@ function ClienteModal({ cliente, onClose }: { cliente?: Cliente; onClose: () => 
           <Field label="Nombre completo"><input className={inputCls} value={f.nombre} onChange={(e) => setF({ ...f, nombre: e.target.value })} /></Field>
           <Field label="Teléfono"><input className={inputCls} value={f.telefono} onChange={(e) => setF({ ...f, telefono: e.target.value })} /></Field>
           <Field label="Correo electrónico"><input type="email" className={inputCls} value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} /></Field>
-          <Field label="Carta responsiva (archivo)">
+          <Field label="Carta responsiva (enlace)">
             <input type="file" accept=".pdf,image/*" className={`${inputCls} file:mr-3 file:rounded file:border-0 file:bg-brand-50 file:px-2 file:py-1 file:text-brand-700`} onChange={(e) => e.target.files?.[0] && setF({ ...f, responsivaUrl: e.target.files[0].name })} />
             {f.responsivaUrl && <span className="mt-1 block text-xs text-slate-500">Cargada: {f.responsivaUrl}</span>}
           </Field>
@@ -45,12 +51,12 @@ function ClienteModal({ cliente, onClose }: { cliente?: Cliente; onClose: () => 
         </section>
 
         <section>
-          <div className="mb-2 flex items-center justify-between"><h3 className="text-sm font-semibold">Mascotas</h3><Button variant="secondary" className="!py-1" onClick={() => setMascs([...mascs, { nombre: '', especie: 'Perro', raza: '', pesoKg: '', edad: '' }])}><Plus size={14} /> Vincular mascota</Button></div>
+          <div className="mb-2 flex items-center justify-between"><h3 className="text-sm font-semibold">Mascotas</h3><Button variant="secondary" className="!py-1" onClick={() => setMascs([...mascs, { nombre: '', especie: 'Perro', sexo: 'MACHO', raza: '', pesoKg: '', edad: '' }])}><Plus size={14} /> Vincular mascota</Button></div>
           {existentes.length > 0 && <p className="mb-2 text-xs text-slate-500">Registradas: {existentes.map((m) => m.nombre).join(', ')}</p>}
           {mascs.map((m, i) => (
             <div key={i} className="mb-2 grid grid-cols-6 gap-2">
               <input className={`${inputCls} col-span-2`} placeholder="Nombre" value={m.nombre} onChange={(e) => setMascs(mascs.map((x, j) => (j === i ? { ...x, nombre: e.target.value } : x)))} />
-              <select className={inputCls} value={m.especie} onChange={(e) => setMascs(mascs.map((x, j) => (j === i ? { ...x, especie: e.target.value as Especie } : x)))}>{['Perro', 'Gato', 'Ave', 'Conejo', 'Otro'].map((x) => <option key={x}>{x}</option>)}</select>
+              <select className={inputCls} value={m.especie} onChange={(e) => setMascs(mascs.map((x, j) => (j === i ? { ...x, especie: e.target.value as Especie } : x)))}>{['Perro', 'Gato', 'Otra'].map((x) => <option key={x}>{x}</option>)}</select>
               <input className={inputCls} placeholder="Raza" value={m.raza} onChange={(e) => setMascs(mascs.map((x, j) => (j === i ? { ...x, raza: e.target.value } : x)))} />
               <input className={inputCls} type="number" placeholder="Kg" value={m.pesoKg} onChange={(e) => setMascs(mascs.map((x, j) => (j === i ? { ...x, pesoKg: e.target.value } : x)))} />
               <input className={inputCls} placeholder="Edad" value={m.edad} onChange={(e) => setMascs(mascs.map((x, j) => (j === i ? { ...x, edad: e.target.value } : x)))} />
@@ -58,7 +64,8 @@ function ClienteModal({ cliente, onClose }: { cliente?: Cliente; onClose: () => 
           ))}
         </section>
       </div>
-      <div className="mt-6 flex justify-end gap-2"><Button variant="ghost" onClick={onClose}>Cancelar</Button><Button disabled={!valido} onClick={guardar}>Guardar</Button></div>
+      {error && <p className="mt-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">{error}</p>}
+      <div className="mt-6 flex justify-end gap-2"><Button variant="ghost" onClick={onClose}>Cancelar</Button><Button disabled={!valido || guardando} onClick={guardar}>Guardar</Button></div>
     </Modal>
   )
 }
@@ -74,7 +81,7 @@ function MascotaModal({ mascota, onClose }: { mascota: Mascota; onClose: () => v
         <Field label="Peso (kg)"><input type="number" className={inputCls} value={m.pesoKg} onChange={(e) => setM({ ...m, pesoKg: e.target.value })} /></Field>
         <Field label="Edad"><input className={inputCls} value={m.edad} onChange={(e) => setM({ ...m, edad: e.target.value })} /></Field>
       </div>
-      <div className="mt-5 flex justify-end gap-2"><Button variant="ghost" onClick={onClose}>Cancelar</Button><Button onClick={() => { guardarMascota({ ...mascota, nombre: m.nombre, raza: m.raza, pesoKg: Number(m.pesoKg), edad: m.edad }); onClose() }}>Guardar</Button></div>
+      <div className="mt-5 flex justify-end gap-2"><Button variant="ghost" onClick={onClose}>Cancelar</Button><Button onClick={async () => { await guardarMascota({ ...mascota, nombre: m.nombre, raza: m.raza, pesoKg: Number(m.pesoKg), edad: m.edad }); onClose() }}>Guardar</Button></div>
     </Modal>
   )
 }

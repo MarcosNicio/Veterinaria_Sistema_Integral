@@ -1,8 +1,7 @@
 import { useStore } from '../store'
-import { consultorios, servicios, veterinarios } from '../data/mock'
 
 export function useLookups() {
-  const { clientes, mascotas } = useStore()
+  const { clientes, mascotas, veterinarios, servicios, consultorios } = useStore()
   return {
     cliente: (id: number | null | undefined) => clientes.find((c) => c.id === id),
     mascota: (id: number | null | undefined) => mascotas.find((m) => m.id === id),

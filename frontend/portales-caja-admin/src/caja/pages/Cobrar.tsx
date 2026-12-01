@@ -7,6 +7,7 @@ import TicketModal from '../components/TicketModal'
 import type { MetodoPago, Orden, OrdenDetalle, Pago } from '../types'
 import { TASA_IVA } from '../types'
 import { Button, Card, Empty, PageHeader, inputCls, money } from '../../shared/ui'
+import { textoError } from '../../shared/api'
 
 const metodos: MetodoPago[] = ['EFECTIVO', 'TARJETA', 'TRANSFERENCIA']
 interface LineaPago { uid: number; metodo: MetodoPago; monto: string; referencia: string }
@@ -15,6 +16,8 @@ export default function Cobrar() {
   const { idOrden } = useParams()
   const navigate = useNavigate()
   const { ordenes, productos, clientes, liquidarOrden } = useStore()
+  const [errorCobro, setErrorCobro] = useState('')
+  const [cobrando, setCobrando] = useState(false)
   const L = useLookups()
 
   const ordenBase = useMemo<Orden | undefined>(() => (idOrden ? ordenes.find((o) => o.id === Number(idOrden)) : undefined), [idOrden, ordenes])
@@ -61,7 +64,7 @@ export default function Cobrar() {
   }
   const setPago = (uid: number, c: Partial<LineaPago>) => setPagos((ps) => ps.map((p) => (p.uid === uid ? { ...p, ...c } : p)))
 
-  function confirmar() {
+  async function confirmar() {
     // El cambio se descuenta del efectivo para que la suma de pagos = total
     let resto = cambio
     const aplicados: Pago[] = pagos.filter((p) => Number(p.monto) > 0).map((p, i) => {
@@ -70,7 +73,10 @@ export default function Cobrar() {
       return { id: i + 1, metodo: p.metodo, monto: +monto.toFixed(2), referencia: p.referencia }
     }).filter((p) => p.monto > 0)
     const base: Orden = ordenBase ?? { id: 0, idCita: null, idCliente: Number(idCliente), idMascota: null, idVeterinario: null, estado: 'PENDIENTE_COBRO', fecha: new Date().toISOString(), detalles: [], pagos: [] }
-    setPagada({ orden: liquidarOrden(base, detalles, aplicados), cambio })
+    setCobrando(true); setErrorCobro('')
+    try { setPagada({ orden: await liquidarOrden(base, detalles, aplicados), cambio }) }
+    catch (e) { setErrorCobro(textoError(e)) }
+    finally { setCobrando(false) }
   }
 
   return (
@@ -167,7 +173,8 @@ export default function Cobrar() {
           {excesoInvalido && <p className="mt-2 text-xs text-red-600">El excedente solo puede devolverse como cambio de pagos en efectivo.</p>}
           {refFaltante && <p className="mt-2 text-xs text-red-600">Captura la referencia de los pagos con tarjeta o transferencia.</p>}
           {directa && idCliente === '' && <p className="mt-2 text-xs text-amber-600">Selecciona un cliente para asociar la venta.</p>}
-          <Button className="mt-4 w-full !py-3" disabled={!puedeCerrar} onClick={confirmar}>Cobrar y emitir recibo</Button>
+          {errorCobro && <p className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">{errorCobro}</p>}
+          <Button className="mt-4 w-full !py-3" disabled={!puedeCerrar || cobrando} onClick={confirmar}>Cobrar y emitir recibo</Button>
         </Card>
       </div>
       {pagada && <TicketModal orden={pagada.orden} cambio={pagada.cambio} titulo="Cobro exitoso · Ticket / Recibo" onClose={() => navigate('/caja/ordenes')} />}

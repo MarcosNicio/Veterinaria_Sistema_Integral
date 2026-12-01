@@ -1,17 +1,12 @@
-import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import type {
-  Bloqueo, Categoria, CitaAdmin, Consultorio, HorarioClinica, HorarioPersonal, Movimiento, NotifAdmin, OrdenAdmin, Producto, Servicio, Tarifa, TipoConsultorio, Usuario,
+  Bloqueo, Categoria, CitaAdmin, Consultorio, EstadoCita, HorarioClinica, HorarioPersonal, Movimiento, NotifAdmin, OrdenAdmin, Producto, Servicio, Tarifa, TipoConsultorio, Usuario,
 } from './types'
-import {
-  ADMIN_ID, bloqueosIni, categoriasIni, consultoriosIni, horariosClinicaIni, horariosPersonalIni, movimientosIni, notifsIni, productosIni, seedCitasOrdenes, serviciosIni, tarifasIni, tiposIni, usuariosIni,
-} from './data/mock'
+import { api, textoError } from '../shared/api'
+import { useAuth } from '../shared/auth'
 import { diaSemana, toMin } from './util'
 
 type Nuevo<T extends { id: number }> = Omit<T, 'id'> & { id?: number }
-function upsert<T extends { id: number }>(list: T[], item: Nuevo<T>): T[] {
-  if (item.id) return list.map((x) => (x.id === item.id ? ({ ...x, ...item } as T) : x))
-  return [...list, { ...item, id: Math.max(0, ...list.map((x) => x.id)) + 1 } as T]
-}
 
 interface Datos {
   usuarios: Usuario[]; horariosPersonal: HorarioPersonal[]; bloqueos: Bloqueo[]; horariosClinica: HorarioClinica[]
@@ -45,9 +40,41 @@ export function validarAsignacion(d: Pick<Datos, 'citas' | 'bloqueos' | 'horario
   return [...new Set(errs)]
 }
 
+// ---------- DTO del backend ----------
+interface PersonalDTO { idPersonal: number; correo: string; rol: Usuario['rol']; activo: boolean; nombre: string; apellidos: string; telefono: string; cedulaProfesional: string | null; especialidadEspecies: string | null }
+interface HorarioDTO { idHorario: number; idPersonal: number; diaSemana: number; horaInicio: string; horaFin: string }
+interface BloqueoDTO { idBloqueo: number; idPersonal: number; fechaInicio: string; fechaFin: string; motivo: Bloqueo['tipo']; notas: string | null }
+interface HorarioClinicaDTO { diaSemana: number; horaApertura: string; horaCierre: string; laborable: boolean }
+interface TipoDTO { idTipoConsultorio: number; nombre: string; activo: boolean }
+interface ConsultorioDTO { idConsultorio: number; nombre: string; idTipoConsultorio: number; activo: boolean }
+interface CategoriaDTO { idCategoria: number; nombre: string; descripcion: string | null; activo: boolean }
+interface ServicioDTO { idServicio: number; idCategoria: number; idTipoConsultorio: number; nombre: string; descripcion: string | null; duracionMinutos: number; precioBase: number; activo: boolean; tarifas: { idTarifa: number; especie: string; pesoMinKg: number; pesoMaxKg: number; precioCalculado: number }[] }
+interface ProductoDTO { idProducto: number; sku: string; nombre: string; tipo: Producto['tipo']; unidadMedida: string; precioUnitario: number; stockActual: number; stockMinimo: number; activo: boolean }
+interface MovDTO { idMovimiento: number; idProducto: number; idUsuario: number; tipoMovimiento: Movimiento['tipo']; cantidad: number; referencia: string | null; fechaMovimiento: string }
+interface CitaDTO { idCita: number; estado: string; fechaHoraInicio: string; duracionMinutos: number; nombreCliente: string; nombreMascota: string; especieMascota: string; idServicio: number; idVeterinario: number; idConsultorio: number | null; costoEstimado: number; notas: string | null; motivoCancelacion: string | null; createdAt: string }
+interface OrdenDTO { idOrden: number; estado: OrdenAdmin['estado']; fechaCreacion: string; idCita: number | null; nombreCliente: string; detalles: { descripcionSnapshot: string; precioUnitarioSnapshot: number; cantidad: number; tipoItem: string }[]; pagos: { metodoPago: string; monto: number; referenciaPago: string | null; folioRecibo: string; fechaPago: string }[] }
+interface NotifDTO { idNotificacion: number; canal: NotifAdmin['canal']; tipo: string; correoUsuario: string; estado: NotifAdmin['estado']; fechaEnvio: string | null; fechaProgramada: string | null }
+
+const hhmm = (v: string) => v.slice(0, 5)
+const aCita = (c: CitaDTO): CitaAdmin => ({
+  id: c.idCita, inicio: c.fechaHoraInicio.slice(0, 16), duracion: c.duracionMinutos, cliente: c.nombreCliente, mascota: c.nombreMascota, especie: c.especieMascota,
+  idServicio: c.idServicio, idVet: c.idVeterinario, idConsultorio: c.idConsultorio ?? 0, costo: Number(c.costoEstimado),
+  estado: (c.estado === 'COMPLETADA' ? 'FINALIZADA' : c.estado === 'NO_SHOW' ? 'CANCELADA' : c.estado) as EstadoCita,
+  notas: [c.notas, c.motivoCancelacion && `Cancelada: ${c.motivoCancelacion}`].filter(Boolean).join(' · '),
+  historial: [{ estado: 'PENDIENTE', fecha: c.createdAt, por: 'Sistema' }, ...(c.estado !== 'PENDIENTE' ? [{ estado: c.estado === 'COMPLETADA' ? 'FINALIZADA' : c.estado, fecha: c.createdAt, por: 'Sistema' }] : [])],
+})
+const aOrden = (o: OrdenDTO): OrdenAdmin => ({
+  id: o.idOrden, folio: o.estado === 'PAGADA' && o.pagos.length ? o.pagos[o.pagos.length - 1].folioRecibo : undefined, cliente: o.nombreCliente,
+  fecha: o.pagos.length ? o.pagos[o.pagos.length - 1].fechaPago : o.fechaCreacion, estado: o.estado, idCita: o.idCita ?? undefined,
+  detalles: o.detalles.map((d) => ({ desc: d.descripcionSnapshot, precio: Number(d.precioUnitarioSnapshot), cant: d.cantidad, tipo: d.tipoItem })),
+  pagos: o.pagos.map((p) => ({ metodo: p.metodoPago, monto: Number(p.monto), ref: p.referenciaPago ?? '' })),
+})
+
 interface AdminStore extends Datos {
   passwordInicial: boolean
-  saveUsuario: (u: Nuevo<Usuario>) => void
+  cargando: boolean
+  aviso: string
+  saveUsuario: (u: Nuevo<Usuario> & { password?: string }) => void
   toggleUsuario: (id: number) => void
   setJornada: (idUsuario: number, turnos: { dia: number; inicio: string; fin: string }[]) => void
   saveBloqueo: (b: Nuevo<Bloqueo>) => void
@@ -80,67 +107,123 @@ export const useAdmin = () => {
 }
 
 export function AdminProvider({ children }: { children: ReactNode }) {
-  const [seed] = useState(seedCitasOrdenes)
-  const [usuarios, setUsuarios] = useState(usuariosIni)
-  const [horariosPersonal, setHP] = useState(horariosPersonalIni)
-  const [bloqueos, setBloqueos] = useState(bloqueosIni)
-  const [horariosClinica, setHC] = useState(horariosClinicaIni)
-  const [tipos, setTipos] = useState(tiposIni)
-  const [consultorios, setConsultorios] = useState(consultoriosIni)
-  const [categorias, setCategorias] = useState(categoriasIni)
-  const [servicios, setServicios] = useState(serviciosIni)
-  const [tarifas, setTarifas] = useState(tarifasIni)
-  const [productos, setProductos] = useState(productosIni)
-  const [movimientos, setMovimientos] = useState(movimientosIni)
-  const [citas, setCitas] = useState(seed.citas)
-  const [ordenes] = useState(seed.ordenes)
-  const [notifs, setNotifs] = useState(notifsIni)
-  const [passwordInicial, setPasswordInicial] = useState(true)
+  const { usuario: yo } = useAuth()
+  const [cargando, setCargando] = useState(true)
+  const [aviso, setAviso] = useState('')
+  const [d, setD] = useState<Datos>({ usuarios: [], horariosPersonal: [], bloqueos: [], horariosClinica: [], tipos: [], consultorios: [], categorias: [], servicios: [], tarifas: [], productos: [], movimientos: [], citas: [], ordenes: [], notifs: [] })
 
-  const toggle = <T extends { id: number; activo: boolean }>(set: React.Dispatch<React.SetStateAction<T[]>>) => (id: number) =>
-    set((l) => l.map((x) => (x.id === id ? { ...x, activo: !x.activo } : x)))
+  const recargar = useCallback(async () => {
+    try {
+      const hoy = new Date()
+      const iso = (x: Date) => x.toISOString().slice(0, 10)
+      const desde = new Date(hoy); desde.setDate(hoy.getDate() - 60)
+      const hasta = new Date(hoy); hasta.setDate(hoy.getDate() + 90)
+      const [personal, hc, tipos, cons, cats, svs, prods, movs, citas, ords, nots] = await Promise.all([
+        api<PersonalDTO[]>('/api/personal'),
+        api<HorarioClinicaDTO[]>('/api/config/horarios-clinica'),
+        api<TipoDTO[]>('/api/consultorios/tipos'),
+        api<ConsultorioDTO[]>('/api/consultorios'),
+        api<CategoriaDTO[]>('/api/categorias-servicio', { query: { incluirInactivas: true } }),
+        api<ServicioDTO[]>('/api/servicios', { query: { incluirInactivos: true } }),
+        api<ProductoDTO[]>('/api/inventario/productos', { query: { incluirInactivos: true } }),
+        api<MovDTO[]>('/api/inventario/movimientos'),
+        api<CitaDTO[]>('/api/recepcion/citas', { query: { desde: iso(desde), hasta: iso(hasta) } }),
+        api<OrdenDTO[]>('/api/caja/ordenes'),
+        api<NotifDTO[]>('/api/notificaciones'),
+      ])
+      // Turnos y bloqueos se consultan por empleado
+      const porPersonal = await Promise.all(personal.map(async (p) => ({
+        horarios: await api<HorarioDTO[]>(`/api/personal/${p.idPersonal}/horarios`),
+        bloqueos: await api<BloqueoDTO[]>(`/api/personal/${p.idPersonal}/bloqueos`),
+      })))
+      setD({
+        usuarios: personal.map((p) => ({ id: p.idPersonal, correo: p.correo, rol: p.rol, activo: p.activo, nombre: p.nombre, apellidos: p.apellidos, telefono: p.telefono, cedula: p.cedulaProfesional ?? undefined, especialidades: p.especialidadEspecies ?? undefined })),
+        horariosPersonal: porPersonal.flatMap((x) => x.horarios).map((h) => ({ id: h.idHorario, idUsuario: h.idPersonal, dia: h.diaSemana, inicio: hhmm(h.horaInicio), fin: hhmm(h.horaFin) })),
+        bloqueos: porPersonal.flatMap((x) => x.bloqueos).map((b) => ({ id: b.idBloqueo, idUsuario: b.idPersonal, tipo: b.motivo, fecha: b.fechaInicio.slice(0, 10), inicio: b.fechaInicio.slice(11, 16), fin: b.fechaFin.slice(11, 16), motivo: b.notas ?? '' })),
+        horariosClinica: hc.map((h) => ({ dia: h.diaSemana, apertura: hhmm(h.horaApertura), cierre: hhmm(h.horaCierre), laborable: h.laborable })),
+        tipos: tipos.map((t) => ({ id: t.idTipoConsultorio, nombre: t.nombre, activo: t.activo })),
+        consultorios: cons.map((c) => ({ id: c.idConsultorio, nombre: c.nombre, idTipo: c.idTipoConsultorio, activo: c.activo })),
+        categorias: cats.map((c) => ({ id: c.idCategoria, nombre: c.nombre, descripcion: c.descripcion ?? '', activo: c.activo })),
+        servicios: svs.map((s) => ({ id: s.idServicio, idCategoria: s.idCategoria, idTipo: s.idTipoConsultorio, nombre: s.nombre, duracion: s.duracionMinutos, precioBase: Number(s.precioBase), descripcion: s.descripcion ?? '', activo: s.activo })),
+        tarifas: svs.flatMap((s) => (s.tarifas ?? []).map((t) => ({ id: t.idTarifa, idServicio: s.idServicio, especie: t.especie, pesoMin: Number(t.pesoMinKg), pesoMax: Number(t.pesoMaxKg), precio: Number(t.precioCalculado) }))),
+        productos: prods.map((p) => ({ id: p.idProducto, sku: p.sku, nombre: p.nombre, tipo: p.tipo, unidad: p.unidadMedida, precio: Number(p.precioUnitario), stockActual: p.stockActual, stockMinimo: p.stockMinimo, activo: p.activo })),
+        movimientos: movs.map((m) => ({ id: m.idMovimiento, idProducto: m.idProducto, tipo: m.tipoMovimiento, cantidad: m.cantidad, referencia: m.referencia ?? '', idUsuario: m.idUsuario, fecha: m.fechaMovimiento.slice(0, 16) })),
+        citas: citas.map(aCita),
+        ordenes: ords.map(aOrden),
+        notifs: nots.map((n) => ({ id: n.idNotificacion, canal: n.canal, tipo: n.tipo, destinatario: n.correoUsuario, estado: n.estado, fecha: n.fechaEnvio ?? n.fechaProgramada ?? '' })),
+      })
+    } catch (e) {
+      setAviso(textoError(e))
+    } finally {
+      setCargando(false)
+    }
+  }, [])
+
+  useEffect(() => { void recargar() }, [recargar])
+
+  /** Ejecuta una operación contra la API, avisa si falla y vuelve a cargar para reflejar el estado real. */
+  const run = useCallback((fn: () => Promise<unknown>) => {
+    setAviso('')
+    fn().catch((e) => setAviso(textoError(e))).finally(() => { void recargar() })
+  }, [recargar])
 
   const value: AdminStore = useMemo(() => ({
-    usuarios, horariosPersonal, bloqueos, horariosClinica, tipos, consultorios, categorias, servicios, tarifas, productos, movimientos, citas, ordenes, notifs, passwordInicial,
-    saveUsuario: (u) => setUsuarios((l) => upsert(l, u)),
-    toggleUsuario: toggle(setUsuarios),
-    setJornada: (idUsuario, turnos) => setHP((l) => {
-      const resto = l.filter((h) => h.idUsuario !== idUsuario)
-      let id = Math.max(0, ...l.map((h) => h.id))
-      return [...resto, ...turnos.map((t) => ({ id: ++id, idUsuario, ...t }))]
+    ...d, passwordInicial: false, cargando, aviso,
+    saveUsuario: (u) => run(async () => {
+      if (u.id) await api(`/api/personal/${u.id}`, { method: 'PUT', body: { nombre: u.nombre, apellidos: u.apellidos, telefono: u.telefono, cedulaProfesional: u.cedula ?? null, especialidadEspecies: u.especialidades ?? null } })
+      else await api('/api/personal', { method: 'POST', body: { correo: u.correo, password: u.password, rol: u.rol, nombre: u.nombre, apellidos: u.apellidos, telefono: u.telefono, cedulaProfesional: u.cedula ?? null, especialidadEspecies: u.especialidades ?? null } })
     }),
-    saveBloqueo: (b) => setBloqueos((l) => upsert(l, b)),
-    deleteBloqueo: (id) => setBloqueos((l) => l.filter((b) => b.id !== id)),
-    saveHorarioClinica: (h) => setHC((l) => l.map((x) => (x.dia === h.dia ? h : x))),
-    saveTipo: (t) => setTipos((l) => upsert(l, t)),
-    toggleTipo: toggle(setTipos),
-    saveConsultorio: (c) => setConsultorios((l) => upsert(l, c)),
-    toggleConsultorio: toggle(setConsultorios),
-    saveCategoria: (c) => setCategorias((l) => upsert(l, c)),
-    toggleCategoria: toggle(setCategorias),
-    saveServicio: (s) => setServicios((l) => upsert(l, s)),
-    toggleServicio: toggle(setServicios),
-    saveTarifas: (idServicio, nuevas) => setTarifas((l) => {
-      let id = Math.max(0, ...l.map((t) => t.id))
-      return [...l.filter((t) => t.idServicio !== idServicio), ...nuevas.map((t) => ({ ...t, idServicio, id: ++id }))]
+    toggleUsuario: (id) => run(() => api(`/api/personal/${id}/${d.usuarios.find((x) => x.id === id)?.activo ? 'desactivar' : 'reactivar'}`, { method: 'PATCH' })),
+    setJornada: (idUsuario, turnos) => run(async () => {
+      for (const h of d.horariosPersonal.filter((x) => x.idUsuario === idUsuario)) await api(`/api/personal/${idUsuario}/horarios/${h.id}`, { method: 'DELETE' })
+      for (const t of turnos) await api(`/api/personal/${idUsuario}/horarios`, { method: 'POST', body: { diaSemana: t.dia, horaInicio: t.inicio, horaFin: t.fin } })
     }),
-    saveProducto: (p) => setProductos((l) => (p.id ? l.map((x) => (x.id === p.id ? { ...x, ...p } : x)) : [...l, { ...p, stockActual: 0, id: Math.max(0, ...l.map((x) => x.id)) + 1 } as Producto])),
-    toggleProducto: toggle(setProductos),
-    registrarMovimiento: (m) => {
-      setProductos((l) => l.map((p) => (p.id === m.idProducto ? { ...p, stockActual: p.stockActual + m.cantidad } : p)))
-      setMovimientos((l) => [...l, { id: Math.max(0, ...l.map((x) => x.id)) + 1, ...m, idUsuario: ADMIN_ID, fecha: new Date().toISOString().slice(0, 16) }])
-    },
-    reasignarCita: (id, idVet, idConsultorio) => setCitas((l) => l.map((c) => (c.id === id ? { ...c, idVet, idConsultorio, historial: [...c.historial, { estado: `REASIGNADA (vet #${idVet}, cons. #${idConsultorio})`, fecha: new Date().toISOString().slice(0, 16), por: 'Administrador' }] } : c))),
-    cancelarCita: (id, motivo) => setCitas((l) => l.map((c) => (c.id === id ? { ...c, estado: 'CANCELADA', notas: motivo ? `${c.notas ? c.notas + ' · ' : ''}Cancelada por administración: ${motivo}` : c.notas, historial: [...c.historial, { estado: 'CANCELADA', fecha: new Date().toISOString().slice(0, 16), por: 'Administrador' }] } : c))),
-    reintentarNotif: (id) => {
-      setNotifs((l) => l.map((n) => (n.id === id ? { ...n, estado: 'PENDIENTE', error: undefined } : n)))
-      setTimeout(() => setNotifs((l) => l.map((n) => (n.id === id ? { ...n, estado: 'ENVIADA' } : n))), 1200)
-    },
-    cambiarPassword: () => setPasswordInicial(false),
+    saveBloqueo: (b) => run(async () => {
+      const body = { fechaInicio: `${b.fecha}T${b.inicio}:00`, fechaFin: `${b.fecha}T${b.fin}:00`, motivo: b.tipo, notas: b.motivo || null }
+      if (b.id) await api(`/api/personal/${b.idUsuario}/bloqueos/${b.id}`, { method: 'PUT', body })
+      else await api(`/api/personal/${b.idUsuario}/bloqueos`, { method: 'POST', body })
+    }),
+    deleteBloqueo: (id) => run(() => api(`/api/personal/${d.bloqueos.find((x) => x.id === id)?.idUsuario}/bloqueos/${id}`, { method: 'DELETE' })),
+    saveHorarioClinica: (h) => run(() => api('/api/config/horarios-clinica', {
+      method: 'PUT',
+      body: d.horariosClinica.map((x) => (x.dia === h.dia ? h : x)).map((x) => ({ diaSemana: x.dia, horaApertura: x.apertura, horaCierre: x.cierre, laborable: x.laborable })),
+    })),
+    saveTipo: (t) => run(() => (t.id ? api(`/api/consultorios/tipos/${t.id}`, { method: 'PUT', body: { nombre: t.nombre, descripcion: null } }) : api('/api/consultorios/tipos', { method: 'POST', body: { nombre: t.nombre, descripcion: null } }))),
+    toggleTipo: (id) => run(() => api(`/api/consultorios/tipos/${id}/${d.tipos.find((x) => x.id === id)?.activo ? 'desactivar' : 'reactivar'}`, { method: 'PATCH' })),
+    saveConsultorio: (c) => run(() => (c.id ? api(`/api/consultorios/${c.id}`, { method: 'PUT', body: { nombre: c.nombre, idTipoConsultorio: c.idTipo } }) : api('/api/consultorios', { method: 'POST', body: { nombre: c.nombre, idTipoConsultorio: c.idTipo } }))),
+    toggleConsultorio: (id) => run(() => api(`/api/consultorios/${id}/${d.consultorios.find((x) => x.id === id)?.activo ? 'desactivar' : 'reactivar'}`, { method: 'PATCH' })),
+    saveCategoria: (c) => run(() => (c.id ? api(`/api/categorias-servicio/${c.id}`, { method: 'PUT', body: { nombre: c.nombre, descripcion: c.descripcion || null } }) : api('/api/categorias-servicio', { method: 'POST', body: { nombre: c.nombre, descripcion: c.descripcion || null } }))),
+    toggleCategoria: (id) => run(() => (d.categorias.find((x) => x.id === id)?.activo ? api(`/api/categorias-servicio/${id}`, { method: 'DELETE' }) : api(`/api/categorias-servicio/${id}/reactivar`, { method: 'PATCH' }))),
+    saveServicio: (s) => run(() => {
+      const body = { idCategoria: s.idCategoria, idTipoConsultorio: s.idTipo, nombre: s.nombre, descripcion: s.descripcion || null, duracionMinutos: s.duracion, precioBase: s.precioBase }
+      return s.id ? api(`/api/servicios/${s.id}`, { method: 'PUT', body }) : api('/api/servicios', { method: 'POST', body })
+    }),
+    toggleServicio: (id) => run(() => (d.servicios.find((x) => x.id === id)?.activo ? api(`/api/servicios/${id}`, { method: 'DELETE' }) : api(`/api/servicios/${id}/reactivar`, { method: 'PATCH' }))),
+    saveTarifas: (idServicio, nuevas) => run(async () => {
+      for (const t of d.tarifas.filter((x) => x.idServicio === idServicio)) await api(`/api/servicios/${idServicio}/tarifas/${t.id}`, { method: 'DELETE' })
+      for (const t of nuevas) await api(`/api/servicios/${idServicio}/tarifas`, { method: 'POST', body: { especie: t.especie, pesoMinKg: t.pesoMin, pesoMaxKg: t.pesoMax, precioCalculado: t.precio } })
+    }),
+    saveProducto: (p) => run(() => {
+      const body = { sku: p.sku, nombre: p.nombre, tipo: p.tipo, unidadMedida: p.unidad, precioUnitario: p.precio, stockMinimo: p.stockMinimo }
+      return p.id ? api(`/api/inventario/productos/${p.id}`, { method: 'PUT', body }) : api('/api/inventario/productos', { method: 'POST', body: { ...body, stockInicial: 0 } })
+    }),
+    toggleProducto: (id) => run(() => (d.productos.find((x) => x.id === id)?.activo ? api(`/api/inventario/productos/${id}`, { method: 'DELETE' }) : api(`/api/inventario/productos/${id}/reactivar`, { method: 'PATCH' }))),
+    registrarMovimiento: (m) => run(() => api(m.tipo === 'ENTRADA' ? '/api/inventario/movimientos/entradas' : '/api/inventario/movimientos/ajustes', { method: 'POST', body: { idProducto: m.idProducto, cantidad: m.cantidad, referencia: m.referencia || null } })),
+    reasignarCita: (id, idVet, idConsultorio) => run(async () => {
+      const c = d.citas.find((x) => x.id === id)
+      if (c && c.idVet !== idVet) await api(`/api/citas/${id}/reagendar`, { method: 'PUT', body: { fechaHoraInicio: `${c.inicio}:00`, idVeterinario: idVet } })
+      await api(`/api/recepcion/citas/${id}/consultorio`, { method: 'PATCH', body: { idConsultorio } })
+    }),
+    cancelarCita: (id, motivo) => run(() => api(`/api/recepcion/citas/${id}/cancelar`, { method: 'PATCH', body: { motivo: motivo.trim() || 'Cancelada por administración' } })),
+    reintentarNotif: () => run(() => api('/api/notificaciones/ejecutar-recordatorios', { method: 'POST' })),
+    cambiarPassword: () => { void yo },
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }), [usuarios, horariosPersonal, bloqueos, horariosClinica, tipos, consultorios, categorias, servicios, tarifas, productos, movimientos, citas, ordenes, notifs, passwordInicial])
+  }), [d, cargando, aviso, run, yo])
 
-  const _unused = useCallback(() => {}, [])
-  void _unused
-  return <Ctx.Provider value={value}>{children}</Ctx.Provider>
+  return (
+    <Ctx.Provider value={value}>
+      {aviso && <p className="fixed left-1/2 top-3 z-[70] -translate-x-1/2 rounded-lg bg-red-600 px-4 py-2 text-sm text-white shadow-lg" role="alert">{aviso}</p>}
+      {cargando ? <p className="p-6 text-sm text-slate-500">Cargando…</p> : children}
+    </Ctx.Provider>
+  )
 }

@@ -67,7 +67,7 @@ export default function Historial() {
           <p className="text-sm">¿Cancelar la orden #{cancelar.id} por {money(calcTotales(cancelar.detalles).total)}? Solo se pueden cancelar órdenes que aún no han sido cobradas.</p>
           <div className="mt-5 flex justify-end gap-2">
             <Button variant="ghost" onClick={() => setCancelar(null)}>Volver</Button>
-            <Button className="!bg-red-600 hover:!bg-red-700" onClick={() => { cancelarOrden(cancelar.id); setCancelar(null) }}>Cancelar orden</Button>
+            <Button className="!bg-red-600 hover:!bg-red-700" onClick={async () => { await cancelarOrden(cancelar.id).catch(() => {}); setCancelar(null) }}>Cancelar orden</Button>
           </div>
         </Modal>
       )}

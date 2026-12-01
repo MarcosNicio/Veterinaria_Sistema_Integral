@@ -1,10 +1,9 @@
 import { useState } from 'react'
 import { useStore } from '../store'
-import { servicios, tarifas } from '../data/mock'
 import { Card, PageHeader, Table, Tabs, inputCls, money } from '../../shared/ui'
 
 export default function Catalogo() {
-  const { productos } = useStore()
+  const { productos, servicios, tarifas } = useStore()
   const [tab, setTab] = useState<'servicios' | 'tienda'>('servicios')
   const [q, setQ] = useState('')
   const cats = [...new Set(servicios.map((s) => s.categoria))]

@@ -1,8 +1,7 @@
 import { Link, useNavigate } from 'react-router-dom'
 import { Banknote, Clock, Stethoscope, Users } from 'lucide-react'
-import { useStore, calcTotales } from '../store'
+import { useStore, calcTotales, hoyISO } from '../store'
 import { useLookups } from '../components/lookups'
-import { hoyISO } from '../data/mock'
 import { Badge, Button, Card, Empty, PageHeader, money } from '../../shared/ui'
 
 export default function Inicio() {

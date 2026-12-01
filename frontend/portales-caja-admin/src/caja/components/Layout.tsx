@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { Bell, BookOpen, CalendarDays, ClipboardList, Home, LogOut, PawPrint, Plus, Receipt, ShoppingCart, User, Users, Wallet } from 'lucide-react'
 import { useStore } from '../store'
-import { usuarioActual } from '../data/mock'
+import { useAuth } from '../../shared/auth'
 import { AgendarProvider, useAgendar } from './AgendarContext'
 import { fechaHora } from '../../shared/ui'
 
@@ -18,7 +18,8 @@ const nav = [
 function Topbar() {
   const navigate = useNavigate()
   const agendar = useAgendar()
-  const { notificaciones, marcarLeida, marcarTodasLeidas } = useStore()
+  const { notificaciones, marcarLeida, marcarTodasLeidas, usuario: usuarioActual } = useStore()
+  const { cerrarSesion } = useAuth()
   const [campana, setCampana] = useState(false)
   const [menu, setMenu] = useState(false)
   const sinLeer = notificaciones.filter((n) => !n.leida).length
@@ -56,13 +57,13 @@ function Topbar() {
         </div>
         <div className="relative">
           <button onClick={() => { setMenu(!menu); setCampana(false) }} className="flex items-center gap-2 rounded-lg px-2 py-1 hover:bg-slate-100">
-            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-brand-100 text-sm font-bold text-brand-700">{usuarioActual.nombre[0]}</span>
+            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-brand-100 text-sm font-bold text-brand-700">{usuarioActual.nombre[0] ?? '?'}</span>
             <span className="text-left text-sm leading-tight"><b className="block">{usuarioActual.nombre}</b><span className="text-xs text-slate-500">Cajero / Recepcionista</span></span>
           </button>
           {menu && (
             <div className="absolute right-0 mt-2 w-56 rounded-xl border border-slate-200 bg-white py-1 shadow-xl">
               <button onClick={() => { setMenu(false); navigate('/caja/perfil') }} className="flex w-full items-center gap-2 px-4 py-2 text-sm hover:bg-slate-50"><User size={15} /> Mi perfil y seguridad</button>
-              <button onClick={() => navigate('/')} className="flex w-full items-center gap-2 px-4 py-2 text-sm text-red-600 hover:bg-red-50"><LogOut size={15} /> Cerrar sesión</button>
+              <button onClick={() => { cerrarSesion(); navigate('/') }} className="flex w-full items-center gap-2 px-4 py-2 text-sm text-red-600 hover:bg-red-50"><LogOut size={15} /> Cerrar sesión</button>
             </div>
           )}
         </div>
@@ -87,7 +88,7 @@ export default function Layout() {
               </NavLink>
             ))}
           </nav>
-          <p className="flex items-center gap-2 px-5 py-4 text-xs text-brand-200"><ClipboardList size={14} /> Portal de mostrador · Fase 1</p>
+          <p className="flex items-center gap-2 px-5 py-4 text-xs text-brand-200"><ClipboardList size={14} /> Portal de mostrador</p>
         </aside>
         <div className="flex min-w-0 flex-1 flex-col">
           <Topbar />

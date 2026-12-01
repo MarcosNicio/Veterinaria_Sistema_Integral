@@ -1,5 +1,6 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
 import Acceso from './shared/Acceso'
+import { RequireRol } from './shared/auth'
 
 // Rol Cajero / Recepcionista
 import { StoreProvider } from './caja/store'
@@ -33,6 +34,7 @@ export default function App() {
     <Routes>
       <Route path="/" element={<Acceso />} />
 
+      <Route element={<RequireRol rol="CAJERO" />}>
       <Route path="/caja" element={<StoreProvider><CajaLayout /></StoreProvider>}>
         <Route index element={<Navigate to="inicio" replace />} />
         <Route path="inicio" element={<CajaInicio />} />
@@ -46,7 +48,9 @@ export default function App() {
         <Route path="notificaciones" element={<CajaNotificaciones />} />
         <Route path="perfil" element={<CajaPerfil />} />
       </Route>
+      </Route>
 
+      <Route element={<RequireRol rol="ADMIN" />}>
       <Route path="/admin" element={<AdminProvider><AdminLayout /></AdminProvider>}>
         <Route index element={<Navigate to="inicio" replace />} />
         <Route path="inicio" element={<AdminInicio />} />
@@ -59,6 +63,7 @@ export default function App() {
         <Route path="auditoria" element={<Auditoria />} />
         <Route path="reportes" element={<Reportes />} />
         <Route path="perfil" element={<AdminPerfil />} />
+      </Route>
       </Route>
 
       <Route path="*" element={<Navigate to="/" replace />} />

@@ -30,6 +30,7 @@ export interface Mascota {
   raza: string
   pesoKg: number
   edad: string
+  sexo?: 'MACHO' | 'HEMBRA'
 }
 
 export interface Personal {
