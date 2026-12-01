@@ -205,6 +205,13 @@ public class RecepcionService {
             );
         }
 
+        // La llegada solo se registra el mismo día de la cita; si no, una cita futura quedaría "en sala"/"en
+        // atención" y bloquearía al veterinario y al consultorio para las citas reales del día.
+        if (!cita.getFechaHoraInicio().toLocalDate().equals(java.time.LocalDate.now())) {
+            throw new BusinessException("Solo se puede registrar la llegada el día de la cita (cita programada para el "
+                    + cita.getFechaHoraInicio().toLocalDate().format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy")) + ")");
+        }
+
         cita.setEstado(EstadoCita.EN_SALA_ESPERA);
         cita.setHoraLlegada(LocalDateTime.now());
 

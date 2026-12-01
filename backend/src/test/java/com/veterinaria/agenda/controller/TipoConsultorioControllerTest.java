@@ -180,7 +180,8 @@ class TipoConsultorioControllerTest {
         mockMvc.perform(patch(url + "/desactivar"))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.message").value("No se puede desactivar el tipo 'Rayos X Prueba': tiene 1 "
-                        + "consultorio(s) activo(s). Desactiva primero sus consultorios"));
+                        + "consultorio(s) activo(s) ('Sala RX 1 Prueba'). Desactiva primero sus consultorios "
+                        + "en la pestaña «Consultorios físicos»"));
         assertThat(tipoRepository.findById(rayosX.getIdTipoConsultorio()).orElseThrow().getActivo()).isTrue();
 
         salaActiva.setActivo(false);

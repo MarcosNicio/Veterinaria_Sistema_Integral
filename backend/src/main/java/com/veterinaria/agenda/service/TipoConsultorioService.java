@@ -91,10 +91,13 @@ public class TipoConsultorioService {
         if (!Boolean.TRUE.equals(tipo.getActivo())) {
             return;
         }
-        long consultorios = consultorioRepository.countByTipoConsultorioIdTipoConsultorioAndActivoTrue(idTipo);
-        if (consultorios > 0) {
+        var activos = consultorioRepository.findByTipoConsultorioIdTipoConsultorioAndActivoTrueOrderByNombreAsc(idTipo);
+        if (!activos.isEmpty()) {
+            String nombres = activos.stream().map(c -> "'" + c.getNombre() + "'")
+                    .collect(java.util.stream.Collectors.joining(", "));
             throw new ConflictException("No se puede desactivar el tipo '" + tipo.getNombre() + "': tiene "
-                    + consultorios + " consultorio(s) activo(s). Desactiva primero sus consultorios");
+                    + activos.size() + " consultorio(s) activo(s) (" + nombres
+                    + "). Desactiva primero sus consultorios en la pestaña «Consultorios físicos»");
         }
         long servicios = tipoRepository.contarServiciosActivos(idTipo);
         if (servicios > 0) {
