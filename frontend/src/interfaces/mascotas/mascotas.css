@@ -1,0 +1,404 @@
+.pets-page-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.pet-profile-card { padding: 0; }
+.pet-profile-heading { display: flex; align-items: center; gap: 15px; padding: 4px 0 17px; border-bottom: 1px solid #edf1f1; }
+.pet-profile-heading h2 { margin: 0 0 4px; font: 700 16px "Manrope", sans-serif; }
+.pet-profile-heading p { margin: 0 0 7px; color: #819198; font-size: 9px; }
+.pet-attributes, .record-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px 15px; margin: 17px 0; }
+.pet-attributes dt, .record-facts dt { color: #89979b; font-size: 8px; text-transform: uppercase; }
+.pet-attributes dd, .record-facts dd { display: flex; align-items: center; gap: 4px; margin: 5px 0 0; color: #344a52; font-size: 10px; font-weight: 600; }
+.pet-card-actions { display: flex; gap: 24px; padding-top: 13px; border-top: 1px solid #edf1f1; }
+.pet-card-actions a { color: #168f8a; font-size: 9px; font-weight: 700; }
+.filter-label-group { display: flex; gap: 20px; align-items: center; flex: 1; color: #829197; font-size: 10px; }
+.filter-label-group strong { color: #168f8a; }
+.filter-label-group span span { padding-left: 4px; color: #a0adaf; }
+.pet-form { padding: 24px; }
+.pet-form-intro { display: flex; align-items: center; gap: 13px; margin-bottom: 24px; }
+.pet-form-intro h2 { margin: 0 0 4px; font: 700 14px "Manrope", sans-serif; }
+.pet-form-intro p { margin: 0; color: #87969a; font-size: 9px; }
+.upload-placeholder { width: 58px; height: 58px; display: grid; place-items: center; border: 1px dashed #cbdcda; border-radius: 12px; color: #168f8a; background: #f5faf9; }
+.upload-control { margin-left: auto; display: flex; align-items: center; gap: 6px; color: #168f8a; font-size: 9px; font-weight: 600; cursor: pointer; }
+.upload-control input { display: none; }
+.form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px; }
+.form-field { display: grid; gap: 7px; color: #52666d; font-size: 9px; font-weight: 600; }
+.form-field input, .form-field select, .form-field textarea { width: 100%; min-height: 39px; padding: 9px 11px; border: 1px solid #e6eeee; border-radius: 7px; outline: none; color: #344a52; background: white; font: 10px "DM Sans", sans-serif; }
+.form-field input:focus, .form-field select:focus, .form-field textarea:focus { border-color: #69b4a9; box-shadow: 0 0 0 3px #168f8a12; }
+.form-fieldset { display: flex; gap: 20px; margin: 20px 0; padding: 0; border: 0; color: #52666d; font-size: 9px; }
+.form-fieldset legend { margin-bottom: 10px; font-weight: 600; }
+.form-fieldset label, .switch-label { display: inline-flex; align-items: center; gap: 6px; color: #52666d; font-size: 9px; }
+.form-actions { display: flex; justify-content: flex-end; gap: 9px; margin-top: 23px; padding-top: 18px; border-top: 1px solid #edf1f1; }
+.record-pet-banner { display: flex; align-items: center; gap: 13px; padding: 14px 18px; border: 1px solid #e8eeee; border-radius: 12px; background: white; }
+.record-pet-banner > div { display: grid; gap: 5px; flex: 1; }
+.record-pet-banner > div strong { font: 700 14px "Manrope", sans-serif; }
+.record-pet-banner > div span { color: #819198; font-size: 9px; }
+.record-pet-banner > a { color: #168f8a; font-size: 9px; font-weight: 700; }
+.record-tabs { display: flex; gap: 22px; margin: 15px 0 17px; border-bottom: 1px solid #e5eceb; }
+.record-tabs a { padding: 9px 4px 11px; color: #819198; font-size: 10px; }
+.record-tabs a.record-tab-active { border-bottom: 2px solid #168f8a; color: #168f8a; font-weight: 700; }
+.record-summary-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 15px; }
+.record-wide { grid-column: 1 / -1; }
+.history-item { display: grid; grid-template-columns: 140px 1fr; gap: 12px; padding: 13px 0; border-bottom: 1px solid #edf1f1; font-size: 9px; }
+.history-item strong { color: #61777d; }
+.history-item span { color: #344a52; }
+.soap-entry { padding: 13px 0; border-bottom: 1px solid #edf1f1; }
+.soap-entry > span { display: block; margin-bottom: 7px; color: #168f8a; font-size: 8px; font-weight: 700; }
+.soap-entry > strong { font-size: 10px; }
+.soap-entry p { margin: 5px 0; color: #718187; font-size: 9px; }
+.weight-chart { position: relative; height: 300px; margin-top: 18px; }
+.weight-chart svg { position: absolute; inset: 12px 0 30px; width: 100%; height: 230px; overflow: visible; }
+.weight-chart polyline { fill: none; stroke: #159b96; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.weight-chart svg circle { fill: #159b96; stroke: white; stroke-width: 2; }
+.weight-grid { position: absolute; inset: 15px 0 40px; background: repeating-linear-gradient(to bottom, transparent 0, transparent 54px, #edf1f1 55px); }
+.chart-labels { position: absolute; inset: auto 0 6px; display: flex; justify-content: space-between; color: #89979b; font-size: 8px; }
+.recipe-list { display: grid; gap: 13px; }
+.recipe-card { display: flex; align-items: flex-start; gap: 15px; }
+.recipe-icon { width: 40px; height: 40px; display: grid; place-items: center; flex: 0 0 auto; border-radius: 50%; color: #168f8a; background: #eaf6f0; }
+.recipe-card > div { flex: 1; }
+.recipe-card h2 { margin: 0 0 6px; font: 700 12px "Manrope", sans-serif; }
+.recipe-card p { margin: 5px 0; color: #819198; font-size: 9px; }
+.recipe-card strong { display: block; margin-top: 14px; font-size: 9px; }
+.recipe-card small { color: #819198; font-size: 8px; }
+.vaccine-table-panel { margin-top: 0; }
+.responsive-table { overflow-x: auto; }
+.responsive-table table { width: 100%; border-collapse: collapse; text-align: left; }
+.responsive-table th { padding: 12px 9px; color: #849399; font-size: 8px; text-transform: uppercase; }
+.responsive-table td { padding: 14px 9px; border-top: 1px solid #edf1f1; color: #465a61; font-size: 9px; white-space: nowrap; }
+@media (max-width: 700px) {
+  .pets-page-grid, .record-summary-grid, .form-grid { grid-template-columns: 1fr; }
+  .record-wide { grid-column: auto; }
+  .record-tabs { gap: 12px; overflow-x: auto; }
+  .record-tabs a { white-space: nowrap; }
+  .record-pet-banner { flex-wrap: wrap; }
+  .record-pet-banner > a { margin-left: auto; }
+  .recipe-card { flex-wrap: wrap; }
+  .recipe-card .secondary-button { margin-left: 55px; }
+}
+
+.pet-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  place-items: center;
+  overflow-y: auto;
+  padding: 20px;
+  background: rgba(31, 43, 55, .52);
+  backdrop-filter: blur(2px);
+}
+
+.pet-modal {
+  width: min(100%, 700px);
+  max-height: calc(100vh - 40px);
+  overflow-y: auto;
+  padding: 22px 23px 18px;
+  border: 1px solid #e8edef;
+  border-radius: 13px;
+  background: #fff;
+  box-shadow: 0 22px 70px rgba(18, 30, 42, .24);
+}
+
+.pet-modal-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.pet-modal-heading h1 {
+  margin: 0 0 5px;
+  color: #233344;
+  font: 700 18px/1.2 "Manrope", sans-serif;
+  letter-spacing: -.3px;
+}
+
+.pet-modal-heading p {
+  margin: 0;
+  color: #73808b;
+  font-size: 10px;
+}
+
+.pet-modal-close {
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  margin: -4px -5px 0 0;
+  border-radius: 6px;
+  color: #71808a;
+}
+
+.pet-modal-close:hover {
+  color: #263b4a;
+  background: #f1f5f5;
+}
+
+.pet-modal-form {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-areas:
+    "photo name species species"
+    "photo breed birth sex"
+    "weight weight sterilization sterilization"
+    "active active active active"
+    "actions actions actions actions";
+  align-items: end;
+  gap: 14px 15px;
+}
+
+.pet-photo-upload {
+  grid-area: photo;
+  min-height: 132px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  position: relative;
+  overflow: hidden;
+  border: 1px solid #e2eceb;
+  border-radius: 10px;
+  color: #168f8a;
+  background: #f4faf9;
+  cursor: pointer;
+}
+
+.pet-photo-upload:hover {
+  border-color: #9accc5;
+  background: #eff8f7;
+}
+
+.pet-photo-upload input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+  opacity: 0;
+}
+
+.pet-photo-upload-icon {
+  width: 43px;
+  height: 43px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: #168f8a;
+  background: #e6f3f1;
+}
+
+.pet-photo-upload strong {
+  font-size: 9px;
+}
+
+.pet-photo-upload small {
+  color: #829097;
+  font-size: 7px;
+}
+
+.pet-modal-field {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+  color: #586772;
+  font-size: 9px;
+  font-weight: 600;
+}
+
+.pet-modal-field input,
+.pet-modal-field select {
+  width: 100%;
+  min-width: 0;
+  height: 37px;
+  padding: 0 10px;
+  border: 1px solid #dfe6e9;
+  border-radius: 7px;
+  outline: 0;
+  color: #42515e;
+  background: #fff;
+  font: 10px "DM Sans", sans-serif;
+}
+
+.pet-modal-field input:focus,
+.pet-modal-field select:focus {
+  border-color: #6bb5ad;
+  box-shadow: 0 0 0 3px rgba(22, 143, 138, .1);
+}
+
+.pet-modal-name { grid-area: name; }
+.pet-modal-species { grid-area: species; }
+.pet-modal-breed { grid-area: breed; }
+.pet-modal-birth { grid-area: birth; }
+.pet-modal-sex { grid-area: sex; }
+.pet-modal-weight { grid-area: weight; }
+
+.pet-modal-sterilization {
+  grid-area: sterilization;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.pet-modal-sterilization legend {
+  float: left;
+  width: 100%;
+  margin: 0 0 5px;
+  color: #586772;
+  font-size: 9px;
+  font-weight: 600;
+}
+
+.pet-modal-sterilization label {
+  position: relative;
+  cursor: pointer;
+}
+
+.pet-modal-sterilization input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.pet-modal-sterilization label span {
+  min-width: 90px;
+  min-height: 25px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 11px;
+  border-radius: 999px;
+  color: #667580;
+  background: #f1f4f5;
+  font-size: 8px;
+  font-weight: 600;
+}
+
+.pet-modal-sterilization input:checked + span {
+  color: #29786f;
+  background: #e6f3ef;
+}
+
+.pet-modal-sterilization input:focus-visible + span {
+  outline: 2px solid #168f8a;
+  outline-offset: 2px;
+}
+
+.pet-modal-active {
+  grid-area: active;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  color: #52616c;
+  font-size: 9px;
+  cursor: pointer;
+}
+
+.pet-modal-active input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.pet-modal-active > span {
+  width: 30px;
+  height: 17px;
+  position: relative;
+  border-radius: 99px;
+  background: #dce4e6;
+  transition: background .15s ease;
+}
+
+.pet-modal-active > span::after {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(25, 45, 54, .2);
+  content: "";
+  transition: transform .15s ease;
+}
+
+.pet-modal-active input:checked + span {
+  background: #168f8a;
+}
+
+.pet-modal-active input:checked + span::after {
+  transform: translateX(13px);
+}
+
+.pet-modal-active input:focus-visible + span {
+  outline: 2px solid #168f8a;
+  outline-offset: 2px;
+}
+
+.pet-modal-actions {
+  grid-area: actions;
+  display: flex;
+  justify-content: flex-end;
+  gap: 9px;
+  margin-top: 2px;
+  padding-top: 15px;
+  border-top: 1px solid #e9edef;
+}
+
+.pet-modal-actions .primary-button,
+.pet-modal-actions .secondary-button {
+  min-width: 104px;
+  min-height: 35px;
+  font-size: 9px;
+}
+
+.pet-modal > .demo-notice {
+  margin-top: 12px;
+}
+
+@media (max-width: 620px) {
+  .pet-modal-backdrop {
+    place-items: start center;
+    padding: 12px;
+  }
+
+  .pet-modal {
+    max-height: calc(100vh - 24px);
+    padding: 18px 16px 15px;
+  }
+
+  .pet-modal-form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas:
+      "photo photo"
+      "name name"
+      "species species"
+      "breed birth"
+      "sex weight"
+      "sterilization sterilization"
+      "active active"
+      "actions actions";
+    gap: 12px;
+  }
+
+  .pet-photo-upload {
+    min-height: 86px;
+  }
+}
+
+@media (max-width: 380px) {
+  .pet-modal-sterilization {
+    flex-wrap: wrap;
+  }
+
+  .pet-modal-sterilization legend {
+    float: none;
+  }
+}

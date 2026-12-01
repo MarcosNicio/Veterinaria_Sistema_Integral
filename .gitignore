@@ -1,0 +1,13 @@
+# Artefactos de herramientas y editores
+.github/modernize/
+.idea/
+.vscode/
+# Dependencias y compilados
+node_modules/
+dist/
+target/
+# Archivos subidos en ejecución (fotos de mascotas)
+uploads/
+# Variables de entorno
+.env
+.env.local
