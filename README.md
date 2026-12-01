@@ -5,8 +5,7 @@ Sistema web para una clínica veterinaria: citas, expediente clínico, inventari
 | Carpeta | Contenido |
 |---|---|
 | `backend/` | API REST en Spring Boot 4 / Java 21 con PostgreSQL y JWT. Ver [`backend/README.md`](backend/README.md) para crear la base de datos. |
-| `frontend/` | Portal del **cliente** y del **veterinario** (React + Vite) conectados a la API. |
-| `frontend/portales-caja-admin/` | Portales de **caja/recepción** y **administración** (React + TypeScript) conectados a la API, con inicio de sesión por rol. |
+| `frontend/` | App web única (React 19 + Vite + TypeScript) con los portales de **cliente, veterinario, caja/recepción y administración** y un solo inicio de sesión. Ver [`frontend/README.md`](frontend/README.md). |
 | `frontend/frontend-caja/` | Copia previa (maqueta) del portal de caja; sin uso, se conserva solo como referencia. |
 
 ## Puesta en marcha
@@ -19,23 +18,14 @@ DB_PASSWORD=<tu_contraseña_de_postgres> ./mvnw spring-boot:run     # http://loc
 ```
 Swagger: `http://localhost:8080/swagger-ui.html`. Variables útiles: `DB_URL`, `DB_USERNAME`, `CORS_ALLOWED_ORIGINS`, `UPLOADS_MASCOTAS_DIR`.
 
-### 2. Frontend (cliente y veterinario)
+### 2. Frontend (todos los portales)
 ```bash
 cd frontend
 cp .env.example .env     # VITE_API_URL=http://localhost:8080
 npm install
 npm run dev              # http://localhost:5173
 ```
-Entra con una cuenta de cliente (puedes crearla en `/registro`) o de veterinario (la crea el administrador).
-
-### 3. Portal del personal (caja y administración)
-```bash
-cd frontend/portales-caja-admin
-cp .env.example .env
-npm install
-npm run dev              # http://localhost:5174
-```
-Inicia sesión con una cuenta de cajero o de administrador (el administrador inicial viene en `backend/database/veterinaria_db.sql`; cambia su contraseña antes de producción). Los cajeros y veterinarios los da de alta el administrador en «Usuarios y Personal».
+Entra por `http://localhost:5173/login`: el rol de la cuenta decide el portal (cliente, veterinario, caja o administración). Los clientes pueden crear su cuenta en `/registro`; los veterinarios y cajeros los da de alta el administrador en «Usuarios y Personal». El administrador inicial viene en `backend/database/veterinaria_db.sql`; cambia su contraseña antes de producción.
 
 ## Qué incluye el portal del cliente
 Inicio con próximas citas, pagos pendientes y vacunas; citas (lista y calendario, agendar con horarios reales, cancelar con motivo); mascotas (alta, edición, foto, baja/reactivación); expediente (historial SOAP, recetas con PDF, carnet); **Recetas y Carnet** consolidado; pagos con **pago en línea simulado** y recibos PDF; clínica, médicos y tarifas; notificaciones; perfil, contraseña y responsables extra.
