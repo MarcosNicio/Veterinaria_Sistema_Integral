@@ -141,7 +141,7 @@
 
 .primary-button {
   border-radius: 8px;
-  background: var(--mockup-green);
+  background: var(--mockup-green, #168f8a);
   box-shadow: 0 5px 12px rgba(22, 143, 138, 0.16);
 }
 
@@ -283,10 +283,10 @@
 }
 
 .app-shell:not(.veterinarian-shell) .nav-link {
-  height: 43px;
+  height: 41px;
   border-radius: 8px;
   color: #6d7d84;
-  font-size: 11px;
+  font-size: 12.5px;
 }
 
 .app-shell:not(.veterinarian-shell) .nav-link-active {

@@ -44,9 +44,9 @@ a { color: inherit; text-decoration: none; }
 .help-card { display: flex; gap: 10px; border: 1px solid #edf0ec; border-radius: 11px; padding: 13px 10px; margin: 0 2px 17px; }
 .help-icon { width: 29px; height: 29px; border-radius: 9px; color: #397c64; background: #eff6f0; display: grid; flex: 0 0 auto; place-items: center; }
 .help-card div { display: flex; flex-direction: column; gap: 4px; }
-.help-card strong { font-size: 10.5px; }
-.help-card span:not(.help-icon) { font-size: 9px; color: #89928d; line-height: 1.4; }
-.help-card a { color: #28735c; font-size: 9.5px; font-weight: 700; display: flex; align-items: center; gap: 4px; margin-top: 3px; }
+.help-card strong { font-size: 11px; }
+.help-card span:not(.help-icon) { font-size: 10px; color: #89928d; line-height: 1.4; }
+.help-card a { color: #28735c; font-size: 10px; font-weight: 700; display: flex; align-items: center; gap: 4px; margin-top: 3px; }
 .profile-link { border: 0; background: transparent; display: flex; align-items: center; width: 100%; padding: 12px 8px 0; border-top: 1px solid #eff1ee; text-align: left; }
 .avatar { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; flex: 0 0 auto; background: #e9c2a8; color: #714f3d; font-size: 10px; font-weight: 700; }
 .avatar-small { width: 32px; height: 32px; }

@@ -39,9 +39,9 @@ export default function VeterinarioLayout() {
     <div className="app-shell veterinarian-shell">
       <aside className={`sidebar veterinarian-sidebar ${mobileNavOpen ? "sidebar-open" : ""} ${sidebarCollapsed ? "sidebar-collapsed" : ""}`}>
         <div className="sidebar-header">
-          <Link className="brand" to="/veterinario/inicio" aria-label="Veterinaria, mi jornada">
+          <Link className="brand" to="/veterinario/inicio" aria-label="Petscop, mi jornada">
             <span className="brand-mark"><PawPrint size={20} strokeWidth={2.2} /></span>
-            <span>Veterinaria</span>
+            <span>Petscop</span>
           </Link>
           <button
             className="sidebar-toggle"

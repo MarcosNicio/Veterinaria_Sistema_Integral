@@ -84,10 +84,10 @@ export default function Layout() {
       <div className="flex h-dvh">
         {menu && <div className="fixed inset-0 z-40 bg-slate-900/50 lg:hidden" onClick={() => setMenu(false)} />}
         <aside className={`fixed inset-y-0 left-0 z-50 flex w-60 shrink-0 flex-col overflow-y-auto bg-brand-900 text-brand-100 transition-transform lg:static lg:z-auto lg:translate-x-0 ${menu ? 'translate-x-0' : '-translate-x-full'}`}>
-          <div className="flex items-center gap-2 px-5 py-4 text-white"><PawPrint /><span className="font-bold">VetClínica</span><button onClick={() => setMenu(false)} aria-label="Cerrar menú" className="ml-auto rounded p-1 hover:bg-white/10 lg:hidden"><X size={20} /></button></div>
+          <div className="flex items-center gap-2 px-5 py-4 text-white"><PawPrint /><span className="font-bold">Petscop</span><button onClick={() => setMenu(false)} aria-label="Cerrar menú" className="ml-auto rounded p-1 hover:bg-white/10 lg:hidden"><X size={20} /></button></div>
           <nav className="flex-1 space-y-1 px-3 py-2">
             {nav.map(({ to, label, icon: Icon }) => (
-              <NavLink key={to} to={to} className={({ isActive }) => `flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition ${isActive ? 'bg-white/15 text-white' : 'hover:bg-white/10'}`}>
+              <NavLink key={to} to={to} className={({ isActive }) => `flex h-[41px] items-center gap-3 rounded-lg px-3 text-[12.5px] font-medium transition ${isActive ? 'bg-white/15 text-white' : 'hover:bg-white/10'}`}>
                 <Icon size={20} /> <span className="flex-1">{label}</span>
                 {to === '/caja/ordenes' && pend > 0 && <span className="rounded-full bg-amber-400 px-1.5 text-xs font-bold text-brand-900">{pend}</span>}
               </NavLink>

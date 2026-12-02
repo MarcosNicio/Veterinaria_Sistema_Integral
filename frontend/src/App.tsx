@@ -25,7 +25,6 @@ import Inventario from './admin/pages/Inventario'
 import Clinica from './admin/pages/Clinica'
 import MonitorCitas from './admin/pages/Citas'
 import Auditoria from './admin/pages/Auditoria'
-import Reportes from './admin/pages/Reportes'
 import AdminPerfil from './admin/pages/Perfil'
 
 export default function App() {
@@ -58,7 +57,6 @@ export default function App() {
         <Route path="clinica" element={<Clinica />} />
         <Route path="citas" element={<MonitorCitas />} />
         <Route path="auditoria" element={<Auditoria />} />
-        <Route path="reportes" element={<Reportes />} />
         <Route path="perfil" element={<AdminPerfil />} />
       </Route>
       </Route>

@@ -74,8 +74,9 @@ export default function ClienteLayout() {
     <div className="app-shell">
       <aside className={`sidebar ${mobileNavOpen ? "sidebar-open" : ""} ${sidebarCollapsed ? "sidebar-collapsed" : ""}`}>
         <div className="sidebar-header">
-          <Link className="brand" to="/cliente/inicio" aria-label="Veterinaria, inicio">
+          <Link className="brand" to="/cliente/inicio" aria-label="Petscop, inicio">
             <span className="brand-mark"><PawPrint size={20} strokeWidth={2.2} /></span>
+            <span>Petscop</span>
           </Link>
           <button
             className="sidebar-toggle"

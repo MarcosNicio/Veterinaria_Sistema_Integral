@@ -2,7 +2,7 @@
 .veterinarian-sidebar { width: var(--vet-sidebar-width); padding: 24px 15px 15px; }
 .vet-sidebar-section-label { margin: 22px 11px 12px; color: #97a5a9; font-size: 8px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
 .veterinarian-sidebar .main-nav { gap: 4px; }
-.veterinarian-sidebar .nav-link { height: 40px; font-size: 11px; }
+.veterinarian-sidebar .nav-link { height: 41px; font-size: 12.5px; }
 .veterinarian-sidebar .nav-link-active { background: #eaf7f5; color: #168f8a; box-shadow: inset 3px 0 #20a49d; }
 .veterinarian-sidebar .nav-link small { margin-left: auto; padding: 4px 7px; border-radius: 12px; color: #7d8d91; background: #f0f3f4; font-size: 7px; font-weight: 700; text-transform: uppercase; }
 .veterinarian-sidebar .nav-link-active small { color: #647a7f; background: #fff; }
@@ -10,9 +10,9 @@
 .veterinarian-help-card { margin: 0 2px; padding: 11px 9px; }
 .veterinarian-help-card .help-icon { width: 27px; height: 27px; }
 .veterinarian-help-card div { gap: 4px; }
-.veterinarian-help-card strong { color: #344a52; font-size: 9px; }
-.veterinarian-help-card span:not(.help-icon) { font-size: 8px; }
-.veterinarian-help-card a { color: #168f8a; font-size: 8px; }
+.veterinarian-help-card strong { color: #344a52; font-size: 11px; }
+.veterinarian-help-card span:not(.help-icon) { font-size: 10px; }
+.veterinarian-help-card a { color: #168f8a; font-size: 10px; }
 .vet-sidebar-user { display: flex; align-items: center; gap: 9px; padding: 12px 3px 0; border-top: 1px solid #edf1f1; }
 .vet-sidebar-user .avatar, .veterinarian-topbar .avatar { color: #865f4a; background: #f4e3db; }
 .vet-sidebar-user > span:nth-child(2) { display: grid; min-width: 0; flex: 1; gap: 4px; }
