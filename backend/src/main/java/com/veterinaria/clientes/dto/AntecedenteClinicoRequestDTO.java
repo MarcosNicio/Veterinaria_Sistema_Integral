@@ -21,9 +21,9 @@ import java.time.LocalDate;
 @Schema(description = "Datos para registrar un antecedente clínico en el expediente de la mascota")
 public class AntecedenteClinicoRequestDTO {
 
-    // Tipo de antecedente clínico (ALERGIA, ENFERMEDAD_CRONICA, CIRUGIA_PREVIA)
+    // Tipo de antecedente clínico (ALERGIA, ENFERMEDAD_CRONICA, CIRUGIA_PREVIA, VACUNA_PREVIA)
     @NotNull(message = "El tipo de antecedente clínico es obligatorio")
-    @Schema(description = "Categoría del antecedente clínico", example = "ALERGIA", allowableValues = {"ALERGIA", "ENFERMEDAD_CRONICA", "CIRUGIA_PREVIA"})
+    @Schema(description = "Categoría del antecedente clínico", example = "ALERGIA", allowableValues = {"ALERGIA", "ENFERMEDAD_CRONICA", "CIRUGIA_PREVIA", "VACUNA_PREVIA"})
     private TipoAntecedente tipo;
 
     // Descripción detallada del antecedente médico

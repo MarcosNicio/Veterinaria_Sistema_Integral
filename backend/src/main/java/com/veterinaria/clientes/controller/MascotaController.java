@@ -193,12 +193,12 @@ public class MascotaController {
 
     //Registrar antecedente clínico
     @PostMapping("/{idMascota}/antecedentes")
-    @PreAuthorize("hasAnyRole('ADMIN', 'VETERINARIO')")
-    @Operation(summary = "Registrar antecedente clínico", description = "Agrega una alergia, enfermedad crónica o cirugía previa al expediente de la mascota")
+    @PreAuthorize("hasAnyRole('ADMIN', 'VETERINARIO', 'CLIENTE')")
+    @Operation(summary = "Registrar antecedente clínico", description = "Agrega una alergia, enfermedad crónica, cirugía previa o vacuna previa al expediente de la mascota. Un CLIENTE solo puede registrarlos en sus propias mascotas")
     @ApiResponses({
             @ApiResponse(responseCode = "201", description = "Antecedente clínico registrado exitosamente"),
             @ApiResponse(responseCode = "400", description = "Datos del antecedente inválidos"),
-            @ApiResponse(responseCode = "403", description = "Solo ADMIN o VETERINARIO pueden registrar antecedentes clínicos"),
+            @ApiResponse(responseCode = "403", description = "Un cliente solo puede registrar antecedentes en sus propias mascotas"),
             @ApiResponse(responseCode = "404", description = "Mascota no encontrada")
     })
     public ResponseEntity<AntecedenteClinicoResponseDTO> agregarAntecedente(

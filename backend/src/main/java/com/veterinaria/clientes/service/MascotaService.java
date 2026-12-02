@@ -182,6 +182,8 @@ public class MascotaService {
     public AntecedenteClinicoResponseDTO agregarAntecedente(Integer idMascota, AntecedenteClinicoRequestDTO dto) {
         // Verifica que la mascota exista antes de registrar el antecedente
         Mascota mascota = buscarMascotaPorIdOError(idMascota);
+        // Un CLIENTE solo puede registrar antecedentes en sus propias mascotas
+        validadorAccesoCliente.validarAccesoAMascota(mascota);
 
         // Crea el nuevo antecedente y aplica los datos usando la función auxiliar común
         AntecedenteClinico nuevoAntecedente = new AntecedenteClinico();

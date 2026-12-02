@@ -4,6 +4,7 @@ import com.veterinaria.inventario.entity.TipoProducto;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Digits;
+import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -59,6 +60,7 @@ public class ProductoUpdateDTO {
     // Umbral minimo de existencias para alertas de reposicion (obligatorio, mayor o igual a 0)
     @NotNull(message = "El stock minimo es obligatorio")
     @Min(value = 0, message = "El stock minimo no puede ser negativo")
+    @Max(value = 10000, message = "El stock minimo no puede ser mayor a 10000 unidades")
     @Schema(description = "Umbral minimo de stock para alertas de reposicion", example = "8", requiredMode = Schema.RequiredMode.REQUIRED)
     private Integer stockMinimo;
 }
