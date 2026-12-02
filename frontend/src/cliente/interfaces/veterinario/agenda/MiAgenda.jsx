@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { ChevronLeft, ChevronRight, Plus } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useVeterinarioData } from "../../../contexts/VeterinarioDataContext.jsx";
 import { dateLabel, dateOffset } from "../../../api/fechasVet.js";
@@ -55,14 +55,13 @@ export default function MiAgenda() {
         </label>
         <div className="vet-day-controls">
           <button className="secondary-button vet-icon-button" aria-label="Periodo anterior" onClick={() => changePeriod(-1)} type="button"><ChevronLeft size={16} /></button>
-          <strong>{weekLabel}</strong>
+          <strong className="vet-period-label">{weekLabel}</strong>
           <button className="secondary-button vet-icon-button" aria-label="Periodo siguiente" onClick={() => changePeriod(1)} type="button"><ChevronRight size={16} /></button>
           <button className="secondary-button" onClick={() => setSelectedDate(new Date(`${dateOffset()}T12:00:00`))} type="button">Hoy</button>
         </div>
         <div className="vet-choice-row" role="group" aria-label="Vista de agenda">
           {["DIA", "SEMANA"].map((option) => <button className={`vet-choice-chip ${view === option ? "active" : ""}`} key={option} onClick={() => setView(option)} type="button">{option === "DIA" ? "Día" : "Semana"}</button>)}
         </div>
-        <Link className="primary-button" to="/veterinario/disponibilidad/bloqueos/nuevo"><Plus size={16} /> Agregar bloqueo</Link>
       </div>
 
       <VeterinarioPanel className="vet-calendar-panel">

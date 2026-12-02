@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useOutletContext } from "react-router-dom";
 import { useVeterinarioData } from "../../../contexts/VeterinarioDataContext.jsx";
 import { dateOffset } from "../../../api/fechasVet.js";
-import { AlertaClinica, VeterinarioPanel } from "../../../components/VeterinarioUI.jsx";
+import { AlertaClinica, AnimalAvatar, VeterinarioPanel } from "../../../components/VeterinarioUI.jsx";
 
 const emptyForm = {
   tipo: "VACUNA",
@@ -92,7 +92,7 @@ export default function RegistroCarnet() {
         </form>
       </VeterinarioPanel>
       <div className="vet-aside-column">
-        <VeterinarioPanel title="Paciente"><div className="vet-patient-card-head"><span className={`vet-animal-avatar vet-animal-avatar-small ${patient.color}`}>{patient.emoji}</span><span><strong>{patient.nombre} · {patient.peso}</strong><small>{patient.especie} · {patient.propietario}</small></span></div></VeterinarioPanel>
+        <VeterinarioPanel title="Paciente"><div className="vet-patient-card-head"><AnimalAvatar patient={patient} size="small" /><span><strong>{patient.nombre} · {patient.peso}</strong><small>{patient.especie} · {patient.propietario}</small></span></div></VeterinarioPanel>
         <AlertaClinica tone="info">El producto se selecciona exclusivamente de MEDICAMENTO e INSUMO_CLINICO; los artículos de TIENDA no aparecen en esta lista.</AlertaClinica>
         <VeterinarioPanel title="Vacunas anteriores">
           {history.length ? history.slice(0, 4).map((vaccine) => <div className="vet-history-compact" key={vaccine.id}><strong>{vaccine.nombre}</strong><small>{vaccine.aplicada} · Lote {vaccine.lote}</small></div>) : <p className="muted-copy">Sin vacunas anteriores registradas.</p>}

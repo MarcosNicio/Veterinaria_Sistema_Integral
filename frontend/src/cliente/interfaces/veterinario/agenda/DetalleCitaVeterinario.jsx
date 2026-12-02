@@ -1,11 +1,11 @@
-import { ArrowLeft, ClipboardList, Stethoscope } from "lucide-react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { ArrowLeft, Stethoscope } from "lucide-react";
+import { Link, useParams } from "react-router-dom";
+import { formatoTelefono } from "../../../api/format.js";
 import { useVeterinarioData } from "../../../contexts/VeterinarioDataContext.jsx";
 import { AnimalAvatar, AlertaClinica, EstadoVeterinario, VeterinarioPageHeader, VeterinarioPanel } from "../../../components/VeterinarioUI.jsx";
 
 export default function DetalleCitaVeterinario() {
   const { citaId } = useParams();
-  const navigate = useNavigate();
   const { getAppointment, getPatient } = useVeterinarioData();
   const appointment = getAppointment(citaId);
   const patient = appointment && getPatient(appointment.mascotaId);
@@ -19,18 +19,20 @@ export default function DetalleCitaVeterinario() {
 
   return (
     <div className="vet-page">
-      <VeterinarioPageHeader eyebrow={<Link to="/veterinario/agenda">Mi agenda</Link>} title="Detalle de la cita" description={`${appointment.id} · ${appointment.fecha} · ${appointment.hora}`} action={<EstadoVeterinario status={appointment.estado} />} />
+      <div className="vet-back-bar">
+        <Link className="secondary-button vet-back-button" to="/veterinario/agenda"><ArrowLeft size={16} /> Regresar a la agenda</Link>
+      </div>
+      <VeterinarioPageHeader title="Detalle de la cita" description={`${appointment.id} · ${appointment.fecha} · ${appointment.hora}`} action={<EstadoVeterinario status={appointment.estado} />} />
       <div className="vet-appointment-card">
         <div className="vet-main-column">
           <VeterinarioPanel title="Paciente y reserva">
             <div className="vet-record-header">
               <AnimalAvatar patient={patient} />
               <span><strong>{patient.nombre}</strong><small>{patient.especie} · {patient.raza} · {patient.sexo} · {patient.edad} · {patient.peso}</small></span>
-              <Link className="secondary-button" to={`/veterinario/pacientes/${patient.id}`}><ClipboardList size={16} /> Ver expediente</Link>
             </div>
             <div className="vet-appointment-info-grid">
               <Info label="Propietario" value={appointment.propietario} />
-              <Info label="Teléfono de contacto" value={patient.telefono} />
+              <Info label="Teléfono de contacto" value={formatoTelefono(patient.telefono)} />
               <Info label="Servicio" value={appointment.servicio} />
               <Info label="Horario y duración" value={`${appointment.hora} · ${appointment.duracionMinutos} min`} />
               <Info label="Consultorio" value={appointment.consultorio} />
@@ -44,11 +46,16 @@ export default function DetalleCitaVeterinario() {
         <div className="vet-aside-column">
           <VeterinarioPanel title="Acciones clínicas">
             <p className="muted-copy">Los cambios de llegada y estado operativo corresponden a recepción.</p>
-            <Link className="primary-button full-button" to={consultationHref}><Stethoscope size={16} /> {appointment.estado === "EN_ATENCION" ? "Continuar consulta SOAP" : "Abrir consulta SOAP"}</Link>
-            <Link className="secondary-button full-button" to={`/veterinario/pacientes/${patient.id}`}>Consultar expediente completo</Link>
-            <Link className="secondary-button full-button" to="/veterinario/agenda"><ArrowLeft size={16} /> Regresar a la agenda</Link>
+            <div className="vet-panel-actions">
+              <Link className="primary-button full-button" to={consultationHref}><Stethoscope size={16} /> {appointment.estado === "EN_ATENCION" ? "Continuar consulta SOAP" : "Abrir consulta SOAP"}</Link>
+              <Link className="secondary-button full-button" to={`/veterinario/pacientes/${patient.id}`}>Consultar expediente completo</Link>
+            </div>
           </VeterinarioPanel>
-          <VeterinarioPanel title="Estado operativo"><div className="vet-state-detail"><EstadoVeterinario status={appointment.estado} /><span>Asignada a Dra. Beatriz Jiménez</span></div></VeterinarioPanel>
+          <VeterinarioPanel title="Estado operativo">
+            <div className="vet-state-detail">
+              <EstadoVeterinario status={appointment.estado} />
+            </div>
+          </VeterinarioPanel>
         </div>
       </div>
     </div>

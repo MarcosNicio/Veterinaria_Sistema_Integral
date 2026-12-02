@@ -37,7 +37,10 @@ export function aCita(c) {
   return {
     id: String(c.idCita),
     idCita: c.idCita,
+    veterinarioId: c.idVeterinario ?? null,
     mascotaId: String(c.idMascota),
+    nombreMascota: c.nombreMascota ?? "",
+    especieMascota: c.especieMascota ?? "",
     fecha: c.fechaHoraInicio.slice(0, 10),
     hora: c.fechaHoraInicio.slice(11, 16),
     duracionMinutos: c.duracionMinutos,

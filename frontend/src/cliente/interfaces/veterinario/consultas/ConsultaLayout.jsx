@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { ArrowLeft } from "lucide-react";
 import { Link, NavLink, Outlet, useParams } from "react-router-dom";
 import { useVeterinarioData } from "../../../contexts/VeterinarioDataContext.jsx";
 import { AnimalAvatar, EstadoVeterinario, VeterinarioPageHeader } from "../../../components/VeterinarioUI.jsx";
@@ -29,8 +30,12 @@ export default function ConsultaLayout() {
 
   return (
     <div className="vet-page">
+      <div className="vet-back-bar">
+        <Link className="secondary-button vet-back-button" to={`/veterinario/citas/${appointment.id}`}>
+          <ArrowLeft size={16} /> Volver al detalle de la cita
+        </Link>
+      </div>
       <VeterinarioPageHeader
-        eyebrow={<Link to={`/veterinario/citas/${appointment.id}`}>{appointment.id}</Link>}
         title={`Atención clínica · ${patient.nombre}`}
         description={`${patient.especie} · ${appointment.servicio} · Responsable: ${appointment.propietario}`}
         action={<EstadoVeterinario status={appointment.estado} />}

@@ -6,7 +6,7 @@ export { PageHeader as VeterinarioPageHeader, Panel as VeterinarioPanel, StatusB
 export function AnimalAvatar({ patient, size = "normal" }) {
   return (
     <span className={`vet-animal-avatar ${patient.color ?? "mint"} ${size === "small" ? "vet-animal-avatar-small" : ""}`} role="img" aria-label={patient.especie}>
-      {patient.emoji}
+      <PawPrint size={size === "small" ? 16 : 20} strokeWidth={2} aria-hidden="true" />
     </span>
   );
 }

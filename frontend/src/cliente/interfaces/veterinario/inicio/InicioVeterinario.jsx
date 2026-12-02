@@ -8,14 +8,20 @@ import { AnimalAvatar, EstadoVeterinario, VeterinarioPageHeader, VeterinarioPane
 const activeStatuses = new Set(["EN_SALA_ESPERA", "EN_ATENCION"]);
 
 export default function InicioVeterinario() {
-  const { appointments, blocks, getPatient } = useVeterinarioData();
+  const { appointments, blocks, profile, getPatient } = useVeterinarioData();
   const today = dateOffset();
-  const todayAppointments = useMemo(() => appointments.filter((appointment) => appointment.fecha === today), [appointments, today]);
+  const myAppointments = useMemo(
+    () => appointments.filter((appointment) => appointment.veterinarioId == null || appointment.veterinarioId === profile?.id),
+    [appointments, profile?.id],
+  );
+  const todayAppointments = useMemo(() => myAppointments.filter((appointment) => appointment.fecha === today), [myAppointments, today]);
   const waiting = todayAppointments.filter((appointment) => activeStatuses.has(appointment.estado));
   const waitingRoom = waiting.filter((appointment) => appointment.estado === "EN_SALA_ESPERA").length;
   const inConsultation = waiting.filter((appointment) => appointment.estado === "EN_ATENCION").length;
   const completed = todayAppointments.filter((appointment) => appointment.estado === "COMPLETADA").length;
-  const nextAppointments = appointments.filter((appointment) => appointment.fecha >= today && !["COMPLETADA", "CANCELADA"].includes(appointment.estado)).slice(0, 4);
+  const nextAppointments = myAppointments
+    .filter((appointment) => appointment.fecha >= today && !["COMPLETADA", "CANCELADA", "NO_SHOW"].includes(appointment.estado))
+    .slice(0, 4);
   const nextBlock = blocks.filter((block) => block.fechaInicio >= today).sort((a, b) => a.fechaInicio.localeCompare(b.fechaInicio))[0];
 
   return (
@@ -36,16 +42,18 @@ export default function InicioVeterinario() {
       <div className="vet-page-grid">
         <VeterinarioPanel
           title="Pacientes listos para atención"
-          action={<span className="vet-status-badge COMPLETADA">{waiting.length} pacientes</span>}
+          action={<span className="vet-status-badge COMPLETADA">{waiting.length} {waiting.length === 1 ? "paciente" : "pacientes"}</span>}
         >
           <p className="muted-copy">Recepción actualiza las llegadas y los estados de las citas.</p>
           {waiting.length ? waiting.map((appointment) => {
             const patient = getPatient(appointment.mascotaId);
+            const fallbackPatient = { id: appointment.mascotaId, nombre: appointment.nombreMascota || "Paciente", especie: appointment.especieMascota || "", raza: "", edad: "", color: "mint" };
+            const displayPatient = patient ?? fallbackPatient;
             return (
               <article className="vet-queue-row" key={appointment.id}>
-                <Link className="vet-patient-summary" to={`/veterinario/pacientes/${patient.id}`}>
-                  <AnimalAvatar patient={patient} size="small" />
-                  <span><strong>{patient.nombre}</strong><small>{patient.especie} · {patient.raza} · {patient.edad}</small></span>
+                <Link className="vet-patient-summary" to={`/veterinario/pacientes/${displayPatient.id}`}>
+                  <AnimalAvatar patient={displayPatient} size="small" />
+                  <span><strong>{displayPatient.nombre}</strong><small>{[displayPatient.especie, displayPatient.raza, displayPatient.edad].filter(Boolean).join(" · ")}</small></span>
                 </Link>
                 <Link className="vet-appointment-link" to={`/veterinario/citas/${appointment.id}`}><strong>{appointment.hora}</strong><small>{appointment.servicio}</small></Link>
                 <span className="vet-cell-muted">{appointment.propietario}</span>
@@ -66,7 +74,7 @@ export default function InicioVeterinario() {
               return (
                 <Link className="vet-upcoming-row" key={appointment.id} to={`/veterinario/citas/${appointment.id}`}>
                   <span className="vet-time-card">{appointment.hora}<small>{appointment.fecha === today ? "HOY" : dateLabel(appointment.fecha, { day: "numeric", month: "short" }).toUpperCase()}</small></span>
-                  <span><strong>{patient?.nombre} · {appointment.servicio}</strong><small>{appointment.propietario} · {appointment.consultorio}</small></span>
+                  <span><strong>{patient?.nombre ?? appointment.nombreMascota} · {appointment.servicio}</strong><small>{appointment.propietario} · {appointment.consultorio}</small></span>
                   <EstadoVeterinario status={appointment.estado} />
                 </Link>
               );

@@ -30,6 +30,16 @@ export function edadTexto(fechaNacimiento) {
 export const pesoTexto = (kg) => (kg == null ? "No registrado" : `${kg} kg`);
 export const folio = (prefijo, id, digitos = 4) => `${prefijo}-${String(id).padStart(digitos, "0")}`;
 
+export function formatoTelefono(telefono) {
+  if (!telefono || telefono === "—") return "Sin teléfono";
+  const digitos = String(telefono).replace(/\D/g, "");
+  if (digitos.length === 10) return `${digitos.slice(0, 2)} ${digitos.slice(2, 6)} ${digitos.slice(6)}`;
+  if (digitos.length === 12 && digitos.startsWith("52")) {
+    return `+52 ${digitos.slice(2, 4)} ${digitos.slice(4, 8)} ${digitos.slice(8)}`;
+  }
+  return String(telefono).trim();
+}
+
 export const ESTADOS_CITA_ACTIVOS = ["PENDIENTE", "EN_SALA_ESPERA", "EN_ATENCION"];
 export const ESTADOS_CITA_HISTORICOS = ["COMPLETADA", "CANCELADA", "NO_SHOW"];
 

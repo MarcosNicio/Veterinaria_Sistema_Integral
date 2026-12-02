@@ -12,6 +12,7 @@ import {
   Settings,
 } from "lucide-react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
+import { CargaVista } from "../../shared/CargaVista.tsx";
 import { useVeterinarioData } from "../contexts/VeterinarioDataContext.jsx";
 import { useAuth } from "../auth/AuthContext.jsx";
 
@@ -27,23 +28,12 @@ export default function VeterinarioLayout() {
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
-  const [search, setSearch] = useState("");
-  const [searchOpen, setSearchOpen] = useState(false);
-  const { patients, notifications, profile, schedule, markNotificationsRead } = useVeterinarioData();
+  const { notifications, profile, schedule, markNotificationsRead } = useVeterinarioData();
   const { cerrarSesion } = useAuth();
   const hoy = schedule.find((d) => d.dia === new Date().toLocaleDateString("es-MX", { weekday: "long" }).replace(/^./, (c) => c.toUpperCase()));
   const location = useLocation();
   const navigate = useNavigate();
   const unread = notifications.filter((item) => !item.leida).length;
-  const suggestions = search.trim()
-    ? patients.filter((patient) => `${patient.nombre} ${patient.propietario} ${patient.raza}`.toLocaleLowerCase("es-MX").includes(search.trim().toLocaleLowerCase("es-MX"))).slice(0, 5)
-    : [];
-
-  function openPatient(patientId) {
-    setSearch("");
-    setSearchOpen(false);
-    navigate(`/veterinario/pacientes/${patientId}`);
-  }
 
   return (
     <div className="app-shell veterinarian-shell">
@@ -63,7 +53,6 @@ export default function VeterinarioLayout() {
             {sidebarCollapsed ? <ChevronRight size={16} /> : <ChevronLeft size={16} />}
           </button>
         </div>
-        <span className="vet-sidebar-section-label">Área clínica</span>
         <nav className="main-nav" aria-label="Navegación veterinaria">
           {navigation.map(({ label, to, icon: Icon, end, projected }) => (
             <NavLink
@@ -84,11 +73,6 @@ export default function VeterinarioLayout() {
             <span className="help-icon"><Clock3 size={16} /></span>
             <div><strong>Turno de hoy</strong><span>{hoy?.horario ?? "Sin turno hoy"}</span><Link to="/veterinario/disponibilidad">Ver disponibilidad</Link></div>
           </div>
-          <div className="vet-sidebar-user">
-            <span className="avatar">{profile.iniciales}</span>
-            <span><strong>{profile.nombre}</strong><small>{profile.especialidad}</small></span>
-            <button type="button" aria-label="Abrir perfil profesional" title="Mi perfil" onClick={() => navigate("/veterinario/perfil")}><Settings size={16} /></button>
-          </div>
         </div>
       </aside>
 
@@ -99,36 +83,6 @@ export default function VeterinarioLayout() {
           </button>
           <div className="topbar-title"><span>Veterinaria</span></div>
           <div className="topbar-actions">
-            <div className="vet-global-search">
-              <label className="vet-search-control">
-                <PawPrint size={16} />
-                <input
-                  aria-label="Buscar mascota o propietario"
-                  autoComplete="off"
-                  onBlur={() => window.setTimeout(() => setSearchOpen(false), 130)}
-                  onChange={(event) => setSearch(event.target.value)}
-                  onFocus={() => setSearchOpen(true)}
-                  onKeyDown={(event) => {
-                    if (event.key === "Enter" && suggestions[0]) openPatient(suggestions[0].id);
-                    if (event.key === "Escape") setSearchOpen(false);
-                  }}
-                  placeholder="Buscar mascota o propietario"
-                  value={search}
-                />
-                <kbd>⌘ K</kbd>
-              </label>
-              {searchOpen && search.trim() && (
-                <div className="vet-search-results">
-                  {suggestions.map((patient) => (
-                    <button key={patient.id} onMouseDown={(event) => event.preventDefault()} onClick={() => openPatient(patient.id)} type="button">
-                      <span className="vet-search-avatar">{patient.emoji}</span>
-                      <span><strong>{patient.nombre}</strong><small>{patient.propietario} · {patient.especie}</small></span>
-                    </button>
-                  ))}
-                  {suggestions.length === 0 && <p>No se encontraron pacientes.</p>}
-                </div>
-              )}
-            </div>
             <div className="topbar-popover-anchor">
               <button
                 className="icon-button notification-button"
@@ -187,7 +141,9 @@ export default function VeterinarioLayout() {
             </div>
           </div>
         </header>
-        <div className="page-content veterinarian-page-content" key={location.pathname}><Outlet /></div>
+        <div className="page-content veterinarian-page-content" key={location.pathname}>
+          <CargaVista clave={location.pathname}><Outlet /></CargaVista>
+        </div>
       </main>
     </div>
   );

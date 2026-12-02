@@ -7,7 +7,7 @@
 .veterinarian-sidebar .nav-link small { margin-left: auto; padding: 4px 7px; border-radius: 12px; color: #7d8d91; background: #f0f3f4; font-size: 7px; font-weight: 700; text-transform: uppercase; }
 .veterinarian-sidebar .nav-link-active small { color: #647a7f; background: #fff; }
 .veterinarian-sidebar .sidebar-bottom { margin-top: auto; }
-.veterinarian-help-card { margin-bottom: 13px; padding: 11px 9px; }
+.veterinarian-help-card { margin: 0 2px; padding: 11px 9px; }
 .veterinarian-help-card .help-icon { width: 27px; height: 27px; }
 .veterinarian-help-card div { gap: 4px; }
 .veterinarian-help-card strong { color: #344a52; font-size: 9px; }
@@ -76,17 +76,17 @@
 .vet-patient-summary small, .vet-cell-muted { color: #819198; font-size: 8px; }
 .vet-appointment-link { display: grid; gap: 4px; color: #344a52; font-size: 8px; }
 .vet-appointment-link strong { font-size: 9px; }
-.vet-animal-avatar { width: 43px; height: 43px; flex: 0 0 auto; display: grid; place-items: center; border-radius: 14px; font-size: 23px; }
-.vet-animal-avatar.peach { background: #fff0e8; }
-.vet-animal-avatar.lavender { background: #eff0ff; }
-.vet-animal-avatar.mint { background: #eaf6f0; }
-.vet-animal-avatar-small { width: 34px; height: 34px; border-radius: 11px; font-size: 18px; }
+.vet-animal-avatar { width: 43px; height: 43px; flex: 0 0 auto; display: grid; place-items: center; border-radius: 14px; color: #168f8a; }
+.vet-animal-avatar.peach { color: #c87b55; background: #fff0e8; }
+.vet-animal-avatar.lavender { color: #777dc2; background: #eff0ff; }
+.vet-animal-avatar.mint { color: #168f8a; background: #eaf6f0; }
+.vet-animal-avatar-small { width: 34px; height: 34px; border-radius: 11px; }
 .vet-status-badge { display: inline-flex; align-items: center; gap: 5px; width: fit-content; padding: 5px 8px; border-radius: 15px; color: #a87935; background: #fff5e5; font-size: 7px; font-weight: 700; white-space: nowrap; }
 .vet-status-badge::before { width: 5px; height: 5px; border-radius: 50%; background: currentColor; content: ""; }
 .vet-status-badge.EN_ATENCION { color: #777dc2; background: #efefff; }
 .vet-status-badge.COMPLETADA { color: #43866c; background: #eaf6f0; }
 .vet-status-badge.CANCELADA { color: #849196; background: #f0f3f4; }
-.vet-queue-action { min-height: 30px; padding: 0 10px; border: 1px solid #cfe0df; border-radius: 7px; color: #168f8a; background: #fff; font-size: 8px; font-weight: 700; white-space: nowrap; }
+.vet-queue-action { display: inline-flex; align-items: center; justify-content: center; min-height: 30px; padding: 0 10px; border: 1px solid #cfe0df; border-radius: 7px; color: #168f8a; background: #fff; font-size: 8px; font-weight: 700; white-space: nowrap; }
 .vet-queue-action.primary { border-color: #168f8a; color: #fff; background: #168f8a; }
 .vet-clinical-alert { display: flex; align-items: flex-start; gap: 9px; padding: 11px; border-radius: 8px; font-size: 8px; line-height: 1.5; }
 .vet-clinical-alert.warning { color: #795b2a; background: #fff6e8; }
@@ -108,24 +108,38 @@
 .vet-filter-field.grow { flex: 1; }
 .vet-filter-field input, .vet-filter-field select { min-height: 34px; padding: 0 9px; border: 1px solid #e5ecee; border-radius: 7px; color: #40555d; background: #fff; font: 9px "DM Sans", sans-serif; }
 .vet-day-controls { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+.vet-day-controls strong, .vet-period-label { color: #30464e; font: 700 10.5px "Manrope", sans-serif; white-space: nowrap; }
+.vet-icon-button { width: 34px; min-height: 34px; padding: 0; }
+.vet-calendar-scroll { overflow-x: auto; }
 .vet-calendar-grid { display: grid; grid-template-columns: 48px repeat(7, minmax(0, 1fr)); overflow: hidden; border: 1px solid #e8eeee; border-radius: 11px; background: #fff; }
-.vet-calendar-day { min-height: 42px; display: grid; place-items: center; border-left: 1px solid #edf1f2; color: #819198; font-size: 8px; font-weight: 700; }
+.vet-calendar-grid.day-view { grid-template-columns: 48px minmax(0, 1fr); }
+.vet-calendar-day { min-height: 40px; display: grid; place-items: center; border-left: 1px solid #edf1f2; color: #819198; font-size: 8px; font-weight: 700; }
 .vet-calendar-day.today { color: #168f8a; background: #f1f9f8; }
 .vet-calendar-hour { min-height: 59px; padding: 8px 4px; border-top: 1px solid #edf1f2; color: #8b999d; font-size: 7px; }
 .vet-calendar-cell { position: relative; min-height: 59px; padding: 3px; border-top: 1px solid #edf1f2; border-left: 1px solid #edf1f2; }
-.vet-calendar-event { display: block; width: 100%; overflow: hidden; padding: 6px; border: 0; border-radius: 6px; color: #344a52; background: #eaf6f3; text-align: left; }
+.vet-calendar-event { display: block; width: 100%; overflow: hidden; padding: 6px; border: 0; border-radius: 6px; color: #344a52; background: #eaf6f3; text-align: left; transition: transform .15s ease, box-shadow .15s ease, filter .15s ease; }
+.vet-calendar-event:hover { transform: translateY(-1px); box-shadow: 0 4px 10px rgba(41, 62, 71, 0.09); }
 .vet-calendar-event.EN_SALA_ESPERA, .vet-calendar-event.PENDIENTE { background: #fff5e5; }
 .vet-calendar-event.EN_ATENCION { background: #efefff; }
 .vet-calendar-event.CANCELADA { opacity: .58; background: #f0f3f4; }
 .vet-calendar-event strong, .vet-calendar-event small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .vet-calendar-event strong { font-size: 7px; }
 .vet-calendar-event small { margin-top: 4px; color: #71858b; font-size: 6px; }
-.vet-appointment-card { display: grid; grid-template-columns: minmax(0, 1fr) 220px; gap: 14px; }
+.vet-agenda-legend { margin-top: 12px; }
+.vet-back-bar { display: flex; align-items: center; }
+.vet-back-button { min-height: 34px; padding: 0 12px; font-size: 9.5px; }
+.vet-appointment-card { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 15px; align-items: start; box-shadow: none !important; }
 .vet-appointment-info-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 16px 0; }
+.vet-section-heading { margin: 18px 0 10px; color: #30464e; font: 700 13px "Manrope", sans-serif; }
+.vet-panel-actions { display: grid; gap: 10px; margin-top: 12px; }
+.vet-state-detail { display: flex; align-items: center; gap: 8px; }
 .vet-data-point { display: grid; gap: 5px; }
 .vet-data-point small { color: #87979c; font-size: 8px; text-transform: uppercase; }
 .vet-data-point strong { color: #40555d; font-size: 9px; }
 .vet-note-box { padding: 12px; border-radius: 8px; color: #546970; background: #f6f9f8; font-size: 9px; line-height: 1.6; }
+.vet-inline-search { display: flex; align-items: center; gap: 8px; min-height: 34px; padding: 0 10px; border: 1px solid #e5ecee; border-radius: 7px; color: #819198; background: #fff; }
+.vet-inline-search:focus-within { border-color: #69b4a9; box-shadow: 0 0 0 3px #168f8a12; }
+.vet-inline-search input { width: 100%; min-width: 0; min-height: 0; padding: 0; border: 0; outline: 0; color: #40555d; background: transparent; font: 9px "DM Sans", sans-serif; }
 .vet-patient-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 13px; }
 .vet-patient-card { display: grid; gap: 12px; }
 .vet-patient-card-head { display: flex; align-items: center; gap: 10px; }
@@ -135,6 +149,46 @@
 .vet-card-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding-top: 10px; border-top: 1px solid #edf1f2; }
 .vet-card-stats span { display: grid; gap: 4px; color: #839399; font-size: 7px; }
 .vet-card-stats strong { color: #40555d; font-size: 9px; }
+.vet-patient-card-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; padding-top: 10px; border-top: 1px solid #edf1f2; color: #718187; font-size: 8.5px; }
+.vet-patient-card-foot span { display: inline-flex; align-items: center; gap: 5px; }
+.vet-patient-card-foot svg { flex: 0 0 auto; color: #168f8a; }
+.vet-ehr-summary { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(280px, 1fr); gap: 15px; align-items: start; }
+.vet-record-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px 15px; margin: 4px 0 16px; }
+.vet-record-facts dt { color: #89979b; font-size: 8px; text-transform: uppercase; }
+.vet-record-facts dd { margin: 5px 0 0; color: #344a52; font-size: 10px; font-weight: 600; word-break: break-word; }
+.vet-emergency-card { display: grid; gap: 4px; padding: 12px 14px; border: 1px solid #e8eeee; border-radius: 9px; background: #f6f9f8; }
+.vet-emergency-card strong { color: #30464e; font-size: 9px; font-weight: 700; }
+.vet-emergency-card span { color: #344a52; font-size: 10px; font-weight: 600; }
+.vet-emergency-card small { color: #819198; font-size: 8px; }
+.vet-antecedent-list { display: grid; }
+.vet-antecedent-row { display: grid; grid-template-columns: 140px minmax(0, 1fr); gap: 12px; align-items: baseline; padding: 13px 0; border-bottom: 1px solid #edf1f1; font-size: 9px; line-height: 1.5; }
+.vet-antecedent-row:last-child { border-bottom: 0; }
+.vet-antecedent-row strong { color: #61777d; font-weight: 700; }
+.vet-antecedent-row span { color: #344a52; }
+.vet-antecedent-form { display: grid; grid-template-columns: 180px minmax(0, 1fr) auto; align-items: end; gap: 10px; margin-top: 14px; padding-top: 14px; border-top: 1px solid #edf1f1; }
+.vet-ehr-date-pill { display: inline-flex; align-items: center; width: fit-content; margin-bottom: 12px; padding: 5px 10px; border-radius: 999px; color: #168f8a; background: #eaf7f5; font-size: 8.5px; font-weight: 700; }
+.vet-soap-preview { display: grid; gap: 10px; }
+.vet-soap-field { display: grid; gap: 4px; padding-bottom: 10px; border-bottom: 1px solid #edf1f1; }
+.vet-soap-field:last-child { padding-bottom: 0; border-bottom: 0; }
+.vet-soap-field small { color: #89979b; font-size: 8px; text-transform: uppercase; }
+.vet-soap-field strong { color: #344a52; font-size: 10px; font-weight: 600; line-height: 1.5; }
+.vet-weight-current { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-top: 10px; padding-top: 10px; border-top: 1px solid #edf1f1; color: #819198; font-size: 9px; }
+.vet-weight-current strong { color: #168f8a; font: 700 13px "Manrope", sans-serif; }
+.vet-floating-alerts { position: fixed; right: 20px; bottom: 20px; z-index: 70; display: grid; gap: 10px; width: min(360px, calc(100vw - 24px)); pointer-events: none; }
+.vet-floating-alert { display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px; border: 1px solid #e8eeee; border-radius: 11px; background: #fff; box-shadow: 0 14px 34px rgba(31, 52, 60, 0.16); pointer-events: auto; animation: vetAlertIn .22s ease; }
+.vet-floating-alert.warning { border-color: #f1dfbd; color: #795b2a; background: #fff9ee; }
+.vet-floating-alert.success { border-color: #c7e6dc; color: #1b6d66; background: #f2fbf9; }
+.vet-floating-alert.error { border-color: #f2ccc6; color: #a64e43; background: #fff4f2; }
+.vet-floating-alert-icon { display: grid; place-items: center; flex: 0 0 auto; margin-top: 1px; }
+.vet-floating-alert-copy { display: grid; flex: 1; gap: 3px; min-width: 0; }
+.vet-floating-alert-copy strong { font-size: 9.5px; font-weight: 700; }
+.vet-floating-alert-copy span { font-size: 9px; line-height: 1.45; word-break: break-word; }
+.vet-floating-alert-close { display: grid; place-items: center; flex: 0 0 auto; width: 22px; height: 22px; padding: 0; border: 0; border-radius: 6px; color: inherit; background: transparent; opacity: .65; }
+.vet-floating-alert-close:hover { background: rgba(0, 0, 0, 0.06); opacity: 1; }
+@keyframes vetAlertIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
 .vet-record-header { display: flex; flex-wrap: wrap; align-items: center; gap: 13px; padding: 14px 16px; border: 1px solid #e8eeee; border-radius: 11px; background: #fff; }
 .vet-record-header > span:nth-child(2) { display: grid; flex: 1; gap: 5px; }
 .vet-record-header strong { color: #344a52; font: 700 14px "Manrope", sans-serif; }
@@ -213,7 +267,7 @@
   .veterinarian-topbar { height: 65px; padding: 0 20px; }
   .veterinarian-topbar .mobile-menu-button { display: grid; }
   .vet-mobile-nav-backdrop { position: fixed; inset: 0; z-index: 19; display: block; border: 0; background: #20342e55; }
-  .vet-page-grid, .vet-soap-layout { grid-template-columns: 1fr; }
+  .vet-page-grid, .vet-soap-layout, .vet-ehr-summary { grid-template-columns: 1fr; }
 }
 @media (max-width: 650px) {
   .veterinarian-topbar { padding: 0 12px; }
@@ -237,7 +291,9 @@
   .vet-calendar-day, .vet-calendar-cell { min-width: 52px; }
   .vet-calendar-event { padding: 4px; }
   .vet-calendar-event strong { font-size: 6px; }
-  .vet-appointment-card, .vet-form-grid, .vet-form-grid.four { grid-template-columns: 1fr; }
+  .vet-appointment-card, .vet-form-grid, .vet-form-grid.four, .vet-antecedent-form { grid-template-columns: 1fr; }
+  .vet-antecedent-row { grid-template-columns: 1fr; gap: 4px; }
+  .vet-floating-alerts { right: 12px; bottom: 12px; }
   .vet-timeline-row { grid-template-columns: 74px 1fr; }
   .vet-timeline-row > :last-child { grid-column: 2; }
   .vet-inventory-row { grid-template-columns: minmax(100px, 1fr) 60px 75px; }

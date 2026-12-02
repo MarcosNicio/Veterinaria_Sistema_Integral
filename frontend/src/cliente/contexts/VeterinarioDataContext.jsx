@@ -35,8 +35,13 @@ export function VeterinarioDataProvider({ children }) {
         api("/api/personal/mi-perfil/horarios"),
         api("/api/notificaciones/mis-notificaciones"),
       ]);
-      setProfile(aPerfil(perfil));
-      setAppointments(citas.map(aCita).sort((a, b) => `${a.fecha} ${a.hora}`.localeCompare(`${b.fecha} ${b.hora}`)));
+      const perfilAdaptado = aPerfil(perfil);
+      const misCitas = citas
+        .filter((c) => c.idVeterinario == null || c.idVeterinario === perfilAdaptado.id)
+        .map(aCita)
+        .sort((a, b) => `${a.fecha} ${a.hora}`.localeCompare(`${b.fecha} ${b.hora}`));
+      setProfile(perfilAdaptado);
+      setAppointments(misCitas);
       setPatients(mascotas.map(aPaciente));
       setInventory(productos.map(aProducto));
       setBlocks(bloqueos.map(aBloqueo));
