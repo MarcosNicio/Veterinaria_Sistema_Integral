@@ -51,7 +51,7 @@ export default function RecetasYCarnet() {
       </div>
       <nav className="record-tabs" aria-label="Secciones">
         <a className={seccion === "recetas" ? "record-tab-active" : ""} href="#recetas" onClick={(e) => { e.preventDefault(); setSeccion("recetas"); }}>Recetas médicas</a>
-        <a className={seccion === "carnet" ? "record-tab-active" : ""} href="#carnet" onClick={(e) => { e.preventDefault(); setSeccion("carnet"); }}>Carnet digital</a>
+        <a className={seccion === "carnet" ? "record-tab-active" : ""} href="#carnet" onClick={(e) => { e.preventDefault(); setSeccion("carnet"); }}>Historial de vacunación y desparasitación</a>
       </nav>
       {seccion === "recetas" ? (
         <div className="recipe-list">
@@ -59,7 +59,7 @@ export default function RecetasYCarnet() {
           {recetasVisibles.map((r) => <TarjetaReceta key={r.idReceta} mostrarMascota receta={r} />)}
         </div>
       ) : (
-        <Panel title="Vacunación y desparasitación" className="vaccine-table-panel"><TablaCarnet filas={carnetVisible} mostrarMascota /></Panel>
+        <Panel title="Historial de vacunación y desparasitación" className="vaccine-table-panel"><TablaCarnet filas={carnetVisible} mostrarMascota /></Panel>
       )}
     </div>
   );

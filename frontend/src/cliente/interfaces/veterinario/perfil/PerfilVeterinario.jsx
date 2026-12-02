@@ -34,10 +34,10 @@ export default function PerfilVeterinario() {
 
   return (
     <div className="vet-page">
-      <VeterinarioPageHeader title="Perfil profesional" description="Administra tus datos, credenciales y horario de consulta." action={<span className="vet-profile-pill"><ShieldCheck size={15} /> Cuenta veterinaria</span>} />
+      <VeterinarioPageHeader title="Perfil profesional" description="Administra tus datos, credenciales y horario de consulta." action={<span className="vet-profile-pill"><ShieldCheck size={16} /> Cuenta veterinaria</span>} />
       <div className="vet-page-grid">
         <div className="vet-main-column">
-          <VeterinarioPanel title="Información profesional" action={<BadgeCheck size={17} color="#168f8a" />}>
+          <VeterinarioPanel title="Información profesional" action={<BadgeCheck size={16} color="#168f8a" />}>
             <div className="vet-form-grid">
               {[["Nombre profesional", profile.nombre], ["Especies de atención", profile.especies], ["Cédula profesional", profile.cedula], ["Correo electrónico", profile.correo], ["Teléfono", profile.telefono]].map(([label, value]) => <label className="vet-form-field" key={label}>{label}<input readOnly value={value} /></label>)}
             </div>
@@ -52,13 +52,13 @@ export default function PerfilVeterinario() {
               </div>
               {error && <p className="vet-form-error" role="alert">{error}</p>}
               {notice && <p className="demo-notice" role="status">{notice}</p>}
-              <div className="vet-soap-actions"><button className="secondary-button" type="submit"><LockKeyhole size={14} /> Cambiar contraseña</button></div>
+              <div className="vet-soap-actions"><button className="secondary-button" type="submit"><LockKeyhole size={16} /> Cambiar contraseña</button></div>
             </form>
           </VeterinarioPanel>
         </div>
         <div className="vet-aside-column">
           <VeterinarioPanel title="Vista de perfil">
-            <div className="vet-profile-card"><span className="vet-profile-avatar"><UserRound size={25} /></span><strong>{profile.nombre}</strong><span>{profile.especialidad}</span><small>Cédula {profile.cedula}</small><small>{profile.correo}</small></div>
+            <div className="vet-profile-card"><span className="vet-profile-avatar"><UserRound size={24} /></span><strong>{profile.nombre}</strong><span>{profile.especialidad}</span><small>Cédula {profile.cedula}</small><small>{profile.correo}</small></div>
           </VeterinarioPanel>
           <VeterinarioPanel title="Horario semanal">
             <div className="vet-profile-schedule">{professionalSchedule.slice(0, 6).map((day) => <div key={day.dia}><span>{day.dia}</span><strong>{day.horario}</strong></div>)}</div>

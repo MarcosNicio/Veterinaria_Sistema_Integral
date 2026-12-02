@@ -77,7 +77,7 @@ export default function RecetaMedica() {
           {allergy && <AlertaClinica>Antes de prescribir, verifica esta alergia del paciente: {allergy}</AlertaClinica>}
           {notice && <p className="demo-notice" role="status">{notice}</p>}
           {!isReadOnly && <div className="vet-soap-actions">
-                        <button className="primary-button" type="submit"><Plus size={14} /> Guardar receta</button>
+                        <button className="primary-button" type="submit"><Plus size={16} /> Guardar receta</button>
           </div>}
         </form>
       </VeterinarioPanel>

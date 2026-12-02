@@ -47,9 +47,12 @@ export function AuthProvider({ children }) {
     return cargarPerfil();
   }, [cargarPerfil]);
 
+  // Crea la cuenta SIN iniciar sesión: el cliente vuelve al login con un aviso de registro exitoso
+  const crearCuenta = useCallback((datos) => api("/api/auth/registro", { method: "POST", body: datos }), []);
+
   const valor = useMemo(
-    () => ({ usuario, cargando, iniciarSesion, registrar, cerrarSesion, recargarPerfil: cargarPerfil }),
-    [usuario, cargando, iniciarSesion, registrar, cerrarSesion, cargarPerfil],
+    () => ({ usuario, cargando, iniciarSesion, registrar, crearCuenta, cerrarSesion, recargarPerfil: cargarPerfil }),
+    [usuario, cargando, iniciarSesion, registrar, crearCuenta, cerrarSesion, cargarPerfil],
   );
   return <AuthContext.Provider value={valor}>{children}</AuthContext.Provider>;
 }

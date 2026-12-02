@@ -67,14 +67,14 @@ function Tablero() {
                     <p className="text-xs text-slate-400">Estimado {money(c.costoEstimado)}</p>
                     <div className="mt-2 flex flex-wrap gap-1.5">
                       {c.estado === 'PENDIENTE' && <>
-                        <Button className="!px-2 !py-1 text-xs" onClick={() => ejecutar(() => actualizarCita(c.id, { estado: 'EN_SALA_ESPERA' }))}><LogIn size={13} /> Marcar llegada</Button>
-                        <Button variant="secondary" className="!px-2 !py-1 text-xs" onClick={() => agendar(c)}><CalendarClock size={13} /> Reagendar</Button>
-                        <Button variant="danger" className="!px-2 !py-1 text-xs" onClick={() => setCancelar(c)}><XCircle size={13} /> Cancelar</Button>
+                        <Button className="!px-2 !py-1 text-xs" onClick={() => ejecutar(() => actualizarCita(c.id, { estado: 'EN_SALA_ESPERA' }))}><LogIn size={16} /> Marcar llegada</Button>
+                        <Button variant="secondary" className="!px-2 !py-1 text-xs" onClick={() => agendar(c)}><CalendarClock size={16} /> Reagendar</Button>
+                        <Button variant="danger" className="!px-2 !py-1 text-xs" onClick={() => setCancelar(c)}><XCircle size={16} /> Cancelar</Button>
                       </>}
                       {c.estado === 'EN_SALA_ESPERA' && <>
-                        <Button className="!px-2 !py-1 text-xs" onClick={() => setPasar(c)}><DoorOpen size={13} /> Pasar a consultorio</Button>
-                        <Button variant="secondary" className="!px-2 !py-1 text-xs" onClick={() => agendar(c)}><CalendarClock size={13} /> Reagendar</Button>
-                        <Button variant="danger" className="!px-2 !py-1 text-xs" onClick={() => setCancelar(c)}><XCircle size={13} /> Cancelar</Button>
+                        <Button className="!px-2 !py-1 text-xs" onClick={() => setPasar(c)}><DoorOpen size={16} /> Pasar a consultorio</Button>
+                        <Button variant="secondary" className="!px-2 !py-1 text-xs" onClick={() => agendar(c)}><CalendarClock size={16} /> Reagendar</Button>
+                        <Button variant="danger" className="!px-2 !py-1 text-xs" onClick={() => setCancelar(c)}><XCircle size={16} /> Cancelar</Button>
                       </>}
                       {c.estado === 'EN_ATENCION' && <Badge estado={c.estado} />}
                       {c.estado === 'FINALIZADA' && <Badge estado={c.estado} />}

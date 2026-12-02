@@ -35,7 +35,7 @@ export default function CentroNotificaciones() {
           const Icon = iconByType[item.tipo] ?? Bell;
           return (
             <article className="notification-row" key={item.idNotificacion}>
-              <span className={`notification-icon notification-${item.tipo.toLowerCase()}`}><Icon size={17} /></span>
+              <span className={`notification-icon notification-${item.tipo.toLowerCase()}`}><Icon size={16} /></span>
               <div><h2>{item.titulo}</h2><p>{item.mensaje}</p><small>{fechaHora(item.fechaEnvio)}</small></div>
               <Link to={item.destino}>Abrir <span aria-hidden="true">→</span></Link>
             </article>

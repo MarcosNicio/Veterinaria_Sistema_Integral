@@ -47,7 +47,7 @@ function Ordenes() {
                 <td className="px-3 py-2.5 text-xs">{[...new Set(o.pagos.map((p) => p.metodo))].join(' + ') || '—'}</td>
                 <td className="px-3 py-2.5 font-semibold">{money(totalOrden(o))}</td>
                 <td className="px-3 py-2.5"><Badge estado={o.estado} /></td>
-                <td className="px-3 py-2.5"><Button variant="secondary" className="!px-2 !py-1" onClick={() => setVer(o)}><Eye size={13} /> Detalle</Button></td>
+                <td className="px-3 py-2.5"><Button variant="secondary" className="!px-2 !py-1" onClick={() => setVer(o)}><Eye size={16} /> Detalle</Button></td>
               </tr>
             ))}
           </Table>
@@ -110,7 +110,7 @@ function Notificaciones() {
                 <td className="px-3 py-2.5">{n.destinatario}</td>
                 <td className="px-3 py-2.5"><Pill tone={tonoNotif[n.estado]}>{etiqueta(n.estado)}</Pill></td>
                 <td className="px-3 py-2.5 text-xs text-red-600">{n.error}</td>
-                <td className="px-3 py-2.5 text-right">{n.estado === 'FALLIDA' && <Button variant="secondary" className="!px-2 !py-1" onClick={() => { reintentarNotif(n.id); toast('Reintento en curso…') }}><RotateCw size={13} /> Reintentar</Button>}</td>
+                <td className="px-3 py-2.5 text-right">{n.estado === 'FALLIDA' && <Button variant="secondary" className="!px-2 !py-1" onClick={() => { reintentarNotif(n.id); toast('Reintento en curso…') }}><RotateCw size={16} /> Reintentar</Button>}</td>
               </tr>
             ))}
           </Table>

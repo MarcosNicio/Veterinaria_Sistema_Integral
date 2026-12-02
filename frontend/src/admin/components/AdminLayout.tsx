@@ -4,6 +4,7 @@ import { AlertTriangle, BarChart3, Bell, Building2, CalendarRange, Home, LogOut,
 import { useAdmin } from '../store'
 import { ToastProvider } from '../../shared/toast'
 import { useAuth } from '../../shared/auth'
+import { CargaVista } from '../../shared/CargaVista'
 
 const nav = [
   { to: '/admin/inicio', label: 'Inicio', icon: Home, match: ['/admin/inicio'] },
@@ -36,7 +37,7 @@ function BuscadorGlobal() {
 
   return (
     <div className="relative w-full max-w-md">
-      <Search size={15} className="absolute left-3 top-2.5 text-slate-400" />
+      <Search size={16} className="absolute left-3 top-2.5 text-slate-400" />
       <input value={q} onChange={(e) => { setQ(e.target.value); setOpen(true) }} onFocus={() => setOpen(true)} onBlur={() => setTimeout(() => setOpen(false), 150)} placeholder="Buscar usuarios, SKU, servicios, citas o folios…" className="w-full rounded-lg border border-slate-300 bg-slate-50 py-2 pl-9 pr-3 text-sm outline-none focus:border-brand-500 focus:bg-white" />
       {open && q.trim().length >= 2 && (
         <div className="absolute left-0 right-0 mt-2 max-h-80 overflow-auto rounded-xl border border-slate-200 bg-white shadow-xl">
@@ -76,11 +77,11 @@ function Topbar({ onMenu }: { onMenu: () => void }) {
             <div className="absolute right-0 mt-2 w-80 max-w-[calc(100vw-1.5rem)] rounded-xl border border-slate-200 bg-white shadow-xl">
               <p className="border-b px-4 py-2.5 text-sm font-semibold">Alertas del sistema</p>
               <button onClick={() => { setCampana(false); navigate('/admin/inventario?bajo=1') }} className="flex w-full items-center gap-3 px-4 py-3 text-left text-sm hover:bg-slate-50">
-                <AlertTriangle size={18} className="text-amber-500" />
+                <AlertTriangle size={20} className="text-amber-500" />
                 <span><b>{bajos.length}</b> producto(s) en o bajo el stock mínimo<span className="block text-xs text-slate-500">Ver inventario con filtro “Bajo stock”</span></span>
               </button>
               <button onClick={() => { setCampana(false); navigate('/admin/auditoria?tab=notif&estado=FALLIDA') }} className="flex w-full items-center gap-3 border-t px-4 py-3 text-left text-sm hover:bg-slate-50">
-                <Bell size={18} className="text-red-500" />
+                <Bell size={20} className="text-red-500" />
                 <span><b>{fallidas.length}</b> notificación(es) con envío fallido<span className="block text-xs text-slate-500">Ver monitor y reintentar</span></span>
               </button>
             </div>
@@ -93,8 +94,8 @@ function Topbar({ onMenu }: { onMenu: () => void }) {
           </button>
           {menu && (
             <div className="absolute right-0 mt-2 w-56 rounded-xl border border-slate-200 bg-white py-1 shadow-xl">
-              <button onClick={() => { setMenu(false); navigate('/admin/perfil') }} className="flex w-full items-center gap-2 px-4 py-2 text-sm hover:bg-slate-50"><User size={15} /> Mi perfil y seguridad</button>
-              <button onClick={() => { cerrarSesion() }} className="flex w-full items-center gap-2 px-4 py-2 text-sm text-red-600 hover:bg-red-50"><LogOut size={15} /> Cerrar sesión</button>
+              <button onClick={() => { setMenu(false); navigate('/admin/perfil') }} className="flex w-full items-center gap-2 px-4 py-2 text-sm hover:bg-slate-50"><User size={16} /> Mi perfil y seguridad</button>
+              <button onClick={() => { cerrarSesion() }} className="flex w-full items-center gap-2 px-4 py-2 text-sm text-red-600 hover:bg-red-50"><LogOut size={16} /> Cerrar sesión</button>
             </div>
           )}
         </div>
@@ -113,13 +114,13 @@ export default function AdminLayout() {
       <div className="flex h-dvh">
         {menu && <div className="fixed inset-0 z-40 bg-slate-900/50 lg:hidden" onClick={() => setMenu(false)} />}
         <aside className={`fixed inset-y-0 left-0 z-50 flex w-64 shrink-0 flex-col overflow-y-auto bg-slate-900 text-slate-300 transition-transform lg:static lg:z-auto lg:translate-x-0 ${menu ? 'translate-x-0' : '-translate-x-full'}`}>
-          <div className="flex items-center gap-2 px-5 py-4 text-white"><PawPrint /><span className="font-bold">VetClínica</span><span className="ml-auto rounded bg-brand-600 px-1.5 text-[10px] font-semibold uppercase">Admin</span><button onClick={() => setMenu(false)} aria-label="Cerrar menú" className="rounded p-1 hover:bg-white/10 lg:hidden"><X size={18} /></button></div>
+          <div className="flex items-center gap-2 px-5 py-4 text-white"><PawPrint /><span className="font-bold">VetClínica</span><span className="ml-auto rounded bg-brand-600 px-1.5 text-[10px] font-semibold uppercase">Admin</span><button onClick={() => setMenu(false)} aria-label="Cerrar menú" className="rounded p-1 hover:bg-white/10 lg:hidden"><X size={20} /></button></div>
           <nav className="flex-1 space-y-1 px-3 py-2">
             {nav.map(({ to, label, icon: Icon, match }) => {
               const activo = match.some((m) => pathname.startsWith(m))
               return (
                 <Link key={to} to={to} className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition ${activo ? 'bg-white/15 text-white' : 'hover:bg-white/10'}`}>
-                  <Icon size={18} /><span className="flex-1">{label}</span>
+                  <Icon size={20} /><span className="flex-1">{label}</span>
                   
                 </Link>
               )
@@ -135,7 +136,7 @@ export default function AdminLayout() {
               <Link to="/admin/perfil" className="font-semibold underline">Cambiar ahora</Link>
             </div>
           )}
-          <main className="flex-1 overflow-auto p-4 sm:p-6"><Outlet /></main>
+          <main className="flex-1 overflow-auto p-4 sm:p-6"><CargaVista clave={pathname}><Outlet /></CargaVista></main>
         </div>
       </div>
     </ToastProvider>

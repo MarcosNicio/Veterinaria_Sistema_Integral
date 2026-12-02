@@ -85,7 +85,7 @@ function Bloqueos() {
   const nombre = (id: number) => { const u = usuarios.find((x) => x.id === id); return u ? `${u.nombre} ${u.apellidos}` : '—' }
   const conflictos = (b: (typeof bloqueos)[number]) => citas.filter((c) => c.idVet === b.idUsuario && c.estado !== 'CANCELADA' && c.inicio.startsWith(b.fecha) && toMin(c.inicio.slice(11, 16)) < toMin(b.fin) && toMin(b.inicio) < toMin(c.inicio.slice(11, 16)) + c.duracion)
   return (
-    <Card title="Bloqueos de disponibilidad" action={<Button className="!py-1" onClick={() => setModal(true)}><Plus size={14} /> Nuevo bloqueo</Button>}>
+    <Card title="Bloqueos de disponibilidad" action={<Button className="!py-1" onClick={() => setModal(true)}><Plus size={16} /> Nuevo bloqueo</Button>}>
       {bloqueos.length === 0 ? <Empty>No hay bloqueos registrados.</Empty> : (
         <Table head={['Veterinario', 'Tipo', 'Fecha', 'Horario', 'Motivo', 'Conflictos de agenda', '']}>
           {[...bloqueos].sort((a, b) => a.fecha.localeCompare(b.fecha)).map((b) => {
@@ -97,8 +97,8 @@ function Bloqueos() {
                 <td className="px-3 py-3">{fmtFecha(b.fecha)} <span className="text-xs text-slate-400">({DIAS[diaSemana(b.fecha)]})</span></td>
                 <td className="px-3 py-3">{b.inicio}–{b.fin}</td>
                 <td className="px-3 py-3 text-slate-600">{b.motivo}</td>
-                <td className="px-3 py-3">{cf.length ? <span className="flex items-center gap-1 text-xs text-amber-700"><AlertTriangle size={13} /> {cf.length} cita(s): {cf.map((c) => `#${c.id}`).join(', ')}</span> : <span className="text-xs text-emerald-600">Sin conflictos</span>}</td>
-                <td className="px-3 py-3 text-right"><button onClick={() => { deleteBloqueo(b.id); toast('Bloqueo eliminado.') }} className="text-red-500 hover:text-red-700" aria-label="Eliminar bloqueo"><Trash2 size={15} /></button></td>
+                <td className="px-3 py-3">{cf.length ? <span className="flex items-center gap-1 text-xs text-amber-700"><AlertTriangle size={16} /> {cf.length} cita(s): {cf.map((c) => `#${c.id}`).join(', ')}</span> : <span className="text-xs text-emerald-600">Sin conflictos</span>}</td>
+                <td className="px-3 py-3 text-right"><button onClick={() => { deleteBloqueo(b.id); toast('Bloqueo eliminado.') }} className="text-red-500 hover:text-red-700" aria-label="Eliminar bloqueo"><Trash2 size={16} /></button></td>
               </tr>
             )
           })}

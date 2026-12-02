@@ -47,7 +47,7 @@ export default function Perfil() {
           </div>
         </Card>
       </div>
-      <div className="mt-6"><Button variant="danger" onClick={() => { cerrarSesion() }}><LogOut size={15} /> Cerrar sesión</Button></div>
+      <div className="mt-6"><Button variant="danger" onClick={() => { cerrarSesion() }}><LogOut size={16} /> Cerrar sesión</Button></div>
     </>
   )
 }

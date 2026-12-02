@@ -463,3 +463,21 @@ body { background: #f3f7f8; color: #2d414b; }
   .sidebar-collapsed .nav-link > span { display: inline; }
   .main-area-collapsed { margin-left: 0; }
 }
+
+/* Modal y paginador compartidos del portal del cliente */
+.client-modal-backdrop { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; padding: 16px; background: rgba(20, 38, 40, .45); }
+.client-modal { width: 100%; max-width: 520px; max-height: 90vh; display: flex; flex-direction: column; border-radius: 14px; background: #fff; box-shadow: 0 24px 60px rgba(20, 38, 40, .25); }
+.client-modal-wide { max-width: 860px; }
+.client-modal-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 20px; border-bottom: 1px solid #e6eeee; }
+.client-modal-header h2 { margin: 0; font-size: 15px; color: #1f3a40; }
+.client-modal-close { width: 30px; height: 30px; border: 0; border-radius: 8px; background: transparent; color: #6d7d84; font-size: 22px; line-height: 1; cursor: pointer; }
+.client-modal-close:hover { background: #f0f5f4; }
+.client-modal-body { padding: 18px 20px 20px; overflow: auto; display: grid; gap: 14px; }
+.client-modal-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; }
+.client-pager { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 2px; color: #6d7d84; font-size: 10px; }
+.client-pager label { display: inline-flex; align-items: center; gap: 8px; }
+.client-pager select { height: 30px; padding: 0 8px; border: 1px solid #dbe5e4; border-radius: 8px; background: #fff; color: #30464e; font: inherit; }
+.client-pager div { display: inline-flex; align-items: center; gap: 10px; }
+.client-pager button { width: 30px; height: 30px; border: 1px solid #dbe5e4; border-radius: 8px; background: #fff; color: #30464e; font-size: 16px; cursor: pointer; }
+.client-pager button:disabled { opacity: .4; cursor: default; }
+.scroll-catalog { max-height: 62vh; overflow-y: auto; padding-right: 4px; }

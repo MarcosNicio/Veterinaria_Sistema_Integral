@@ -74,7 +74,7 @@ export default function DetallePago() {
               {cancelada && "Esta orden fue cancelada."}
               {puedePagar && `Saldo pendiente. Pagado hasta ahora: ${moneda(order.totalPagado)}.`}
             </p>
-            {isPaid && order.pagos.length > 0 && <button className="secondary-button full-button" onClick={() => bajarRecibo(order.pagos[order.pagos.length - 1])} type="button"><Download size={15} /> Descargar recibo</button>}
+            {isPaid && order.pagos.length > 0 && <button className="secondary-button full-button" onClick={() => bajarRecibo(order.pagos[order.pagos.length - 1])} type="button"><Download size={16} /> Descargar recibo</button>}
             {puedePagar && <button className="primary-button full-button" onClick={() => { setErrorPago(""); setModal(true); }} type="button">Pagar ahora</button>}
           </Panel>
           <Panel title="Pagos relacionados">
@@ -82,13 +82,13 @@ export default function DetallePago() {
               ? <p className="muted-copy">Aún no hay pagos registrados en esta orden.</p>
               : order.pagos.map((p) => (
                 <div className="related-payment" key={p.idPago}>
-                  <ReceiptText size={17} />
+                  <ReceiptText size={16} />
                   <span><strong>{p.folioRecibo}</strong><small>{METODOS[p.metodoPago]} · {moneda(p.monto)} · {fechaCorta(p.fechaPago)}{p.referenciaPago?.startsWith("ONLINE-") ? " · Pago en línea" : ""}</small></span>
                   <button className="text-link" onClick={() => bajarRecibo(p)} type="button">PDF</button>
                 </div>
               ))}
           </Panel>
-          <Link className="secondary-button" to="/cliente/pagos"><ArrowLeft size={15} /> Regresar a mis pagos</Link>
+          <Link className="secondary-button" to="/cliente/pagos"><ArrowLeft size={16} /> Regresar a mis pagos</Link>
         </div>
       </div>
       {message && <p className="demo-notice" role="status">{message}</p>}

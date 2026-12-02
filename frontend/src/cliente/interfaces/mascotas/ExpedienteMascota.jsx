@@ -10,13 +10,14 @@ const tabs = [
   { label: "Resumen", suffix: "" },
   { label: "Historial clínico", suffix: "/historial" },
   { label: "Recetas", suffix: "/recetas" },
-  { label: "Carnet digital", suffix: "/carnet" },
+  { label: "Carnet digital", suffix: "/carnet", titulo: "Historial de vacunación y desparasitación" },
 ];
 
 const TIPOS_ANTECEDENTE = [
   ["ALERGIA", "Alergias"],
   ["ENFERMEDAD_CRONICA", "Enfermedad crónica"],
   ["CIRUGIA_PREVIA", "Cirugía previa"],
+  ["VACUNA_PREVIA", "Vacunas previas"],
 ];
 
 const SEXO = { MACHO: "Macho", HEMBRA: "Hembra" };
@@ -67,7 +68,7 @@ export default function ExpedienteMascota({ pestañaInicial = "Resumen" }) {
         <Link to={`/cliente/mascotas/${pet.idMascota}/editar`}>Editar ficha</Link>
       </section>
       <nav className="record-tabs" aria-label="Pestañas del expediente">
-        {tabs.map((tab) => <Link className={activeTab === tab.label ? "record-tab-active" : ""} key={tab.label} to={`/cliente/mascotas/${pet.idMascota}${tab.suffix}`}>{tab.label}</Link>)}
+        {tabs.map((tab) => <Link className={activeTab === tab.label ? "record-tab-active" : ""} key={tab.label} to={`/cliente/mascotas/${pet.idMascota}${tab.suffix}`}>{tab.titulo ?? tab.label}</Link>)}
       </nav>
 
       {activeTab === "Resumen" && <div className="record-summary-grid">
@@ -98,7 +99,6 @@ export default function ExpedienteMascota({ pestañaInicial = "Resumen" }) {
           ))}
         </Panel>
         <div>
-          <Panel title="Alertas y antecedentes permanentes"><Antecedentes antecedentes={expediente.antecedentes} /></Panel>
           <Panel title="Resumen de visitas">
             <div className="history-item"><strong>Consultas registradas</strong><span>{consultas.length}</span></div>
             <div className="history-item"><strong>Última atención</strong><span>{ultima ? fechaCorta(ultima.fechaConsulta) : "—"}</span></div>
@@ -111,7 +111,7 @@ export default function ExpedienteMascota({ pestañaInicial = "Resumen" }) {
         {recetas.map((r) => <TarjetaReceta key={r.idReceta} receta={r} />)}
       </div>}
 
-      {activeTab === "Carnet digital" && <Panel title="Vacunación y desparasitación" className="vaccine-table-panel"><TablaCarnet filas={carnet} /></Panel>}
+      {activeTab === "Carnet digital" && <Panel title="Historial de vacunación y desparasitación" className="vaccine-table-panel"><TablaCarnet filas={carnet} /></Panel>}
     </div>
   );
 }

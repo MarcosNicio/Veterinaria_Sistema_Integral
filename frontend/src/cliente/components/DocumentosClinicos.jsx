@@ -17,7 +17,7 @@ export function BotonPdfReceta({ idReceta }) {
   }
   return (
     <>
-      <button className="secondary-button" disabled={bajando} onClick={bajar} type="button"><Download size={15} /> {bajando ? "Generando…" : "Descargar PDF"}</button>
+      <button className="secondary-button" disabled={bajando} onClick={bajar} type="button"><Download size={16} /> {bajando ? "Generando…" : "Descargar PDF"}</button>
       {error && <small role="alert">{error}</small>}
     </>
   );
@@ -27,7 +27,7 @@ export function BotonPdfReceta({ idReceta }) {
 export function TarjetaReceta({ receta, mostrarMascota }) {
   return (
     <Panel className="recipe-card">
-      <span className="recipe-icon"><FileText size={19} /></span>
+      <span className="recipe-icon"><FileText size={20} /></span>
       <div>
         <h2>{mostrarMascota ? `${receta.nombreMascota} · ` : ""}{receta.medicamentosDosis}</h2>
         <p>{fechaCorta(receta.fechaEmision)} · {receta.nombreVeterinario}</p>
@@ -45,7 +45,7 @@ export function TablaCarnet({ filas, mostrarMascota }) {
   return (
     <div className="responsive-table">
       <table>
-        <thead><tr>{mostrarMascota && <th>Mascota</th>}<th>Tipo</th><th>Biológico</th><th>Lote</th><th>Aplicación</th><th>Próxima dosis</th><th>Estado</th></tr></thead>
+        <thead><tr>{mostrarMascota && <th>Mascota</th>}<th>Tipo</th><th>Biológico</th><th>Lote</th><th>Aplicación</th><th>Próxima dosis</th></tr></thead>
         <tbody>
           {filas.map((v) => (
             <tr key={v.idCarnet}>
@@ -55,10 +55,6 @@ export function TablaCarnet({ filas, mostrarMascota }) {
               <td>{v.lote ?? "—"}</td>
               <td>{fechaCorta(v.fechaAplicacion)}</td>
               <td>{v.fechaProximaDosis ? fechaCorta(v.fechaProximaDosis) : "—"}</td>
-              <td>
-                {v.estado ? <StatusBadge status={v.estado} /> : "—"}
-                {(v.estado === "PROXIMA" || v.estado === "VENCIDA") && <> <Link className="text-link" to="/cliente/citas/nueva">Agendar</Link></>}
-              </td>
             </tr>
           ))}
         </tbody>

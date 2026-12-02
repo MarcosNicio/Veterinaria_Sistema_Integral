@@ -39,19 +39,19 @@ function ClienteModal({ cliente, onClose }: { cliente?: Cliente; onClose: () => 
         {!cliente && <p className="rounded-lg bg-slate-50 p-3 text-xs text-slate-500">Se registrará como cliente presencial (sin cuenta web: <code>id_usuario = NULL</code>).</p>}
 
         <section>
-          <div className="mb-2 flex items-center justify-between"><h3 className="text-sm font-semibold">Contactos de emergencia / responsables extra</h3><Button variant="secondary" className="!py-1" onClick={() => setResp([...resp, { id: Date.now(), nombre: '', parentesco: '', telefono: '' }])}><Plus size={14} /> Añadir</Button></div>
+          <div className="mb-2 flex items-center justify-between"><h3 className="text-sm font-semibold">Contactos de emergencia / responsables extra</h3><Button variant="secondary" className="!py-1" onClick={() => setResp([...resp, { id: Date.now(), nombre: '', parentesco: '', telefono: '' }])}><Plus size={16} /> Añadir</Button></div>
           {resp.map((r, i) => (
             <div key={r.id} className="mb-2 flex gap-2">
               <input className={inputCls} placeholder="Nombre" value={r.nombre} onChange={(e) => setResp(resp.map((x, j) => (j === i ? { ...x, nombre: e.target.value } : x)))} />
               <input className={inputCls} placeholder="Parentesco" value={r.parentesco} onChange={(e) => setResp(resp.map((x, j) => (j === i ? { ...x, parentesco: e.target.value } : x)))} />
               <input className={inputCls} placeholder="Teléfono" value={r.telefono} onChange={(e) => setResp(resp.map((x, j) => (j === i ? { ...x, telefono: e.target.value } : x)))} />
-              <button onClick={() => setResp(resp.filter((_, j) => j !== i))} className="text-red-500"><Trash2 size={15} /></button>
+              <button onClick={() => setResp(resp.filter((_, j) => j !== i))} className="text-red-500"><Trash2 size={16} /></button>
             </div>
           ))}
         </section>
 
         <section>
-          <div className="mb-2 flex items-center justify-between"><h3 className="text-sm font-semibold">Mascotas</h3><Button variant="secondary" className="!py-1" onClick={() => setMascs([...mascs, { nombre: '', especie: 'Perro', sexo: 'MACHO', raza: '', pesoKg: '', edad: '' }])}><Plus size={14} /> Vincular mascota</Button></div>
+          <div className="mb-2 flex items-center justify-between"><h3 className="text-sm font-semibold">Mascotas</h3><Button variant="secondary" className="!py-1" onClick={() => setMascs([...mascs, { nombre: '', especie: 'Perro', sexo: 'MACHO', raza: '', pesoKg: '', edad: '' }])}><Plus size={16} /> Vincular mascota</Button></div>
           {existentes.length > 0 && <p className="mb-2 text-xs text-slate-500">Registradas: {existentes.map((m) => m.nombre).join(', ')}</p>}
           {mascs.map((m, i) => (
             <div key={i} className="mb-2 grid grid-cols-2 gap-2 sm:grid-cols-6">
@@ -102,7 +102,7 @@ export default function Clientes() {
   return (
     <>
       <PageHeader title="Clientes y Mascotas" subtitle="Directorio administrativo · sin acceso a datos clínicos" actions={<Button onClick={() => setModal({})}><Plus size={16} /> Nuevo cliente</Button>} />
-      <p className="mb-4 flex items-center gap-2 rounded-lg bg-sky-50 px-3 py-2 text-xs text-sky-800"><ShieldCheck size={14} /> Por privacidad clínica, este rol solo ve datos de contacto y perfil básico: no se muestran consultas, antecedentes ni recetas.</p>
+      <p className="mb-4 flex items-center gap-2 rounded-lg bg-sky-50 px-3 py-2 text-xs text-sky-800"><ShieldCheck size={16} /> Por privacidad clínica, este rol solo ve datos de contacto y perfil básico: no se muestran consultas, antecedentes ni recetas.</p>
       <div className="grid gap-6 lg:grid-cols-5">
         <Card className="lg:col-span-2">
           <input className={`${inputCls} mb-3`} placeholder="Buscar cliente, teléfono o mascota…" value={q} onChange={(e) => setQ(e.target.value)} />
@@ -122,12 +122,12 @@ export default function Clientes() {
         <div className="lg:col-span-3">
           {!cliente ? <Card><Empty>Selecciona un cliente para ver su ficha.</Empty></Card> : (
             <div className="space-y-4">
-              <Card title={cliente.nombre} action={<Button variant="secondary" className="!py-1" onClick={() => setModal({ cliente })}><Pencil size={14} /> Editar</Button>}>
+              <Card title={cliente.nombre} action={<Button variant="secondary" className="!py-1" onClick={() => setModal({ cliente })}><Pencil size={16} /> Editar</Button>}>
                 <dl className="grid grid-cols-2 gap-3 text-sm">
                   <div><dt className="text-xs text-slate-500">Teléfono</dt><dd>{cliente.telefono}</dd></div>
                   <div><dt className="text-xs text-slate-500">Correo</dt><dd>{cliente.email || '—'}</dd></div>
                   <div><dt className="text-xs text-slate-500">Cuenta web</dt><dd>{cliente.idUsuario ? 'Sí' : 'No (cliente presencial)'}</dd></div>
-                  <div><dt className="text-xs text-slate-500">Carta responsiva</dt><dd className="flex items-center gap-1">{cliente.responsivaUrl ? <><FileText size={14} /> {cliente.responsivaUrl}</> : <span className="text-amber-600">Pendiente</span>}</dd></div>
+                  <div><dt className="text-xs text-slate-500">Carta responsiva</dt><dd className="flex items-center gap-1">{cliente.responsivaUrl ? <><FileText size={16} /> {cliente.responsivaUrl}</> : <span className="text-amber-600">Pendiente</span>}</dd></div>
                 </dl>
               </Card>
               <Card title="Contactos de emergencia">
@@ -138,7 +138,7 @@ export default function Clientes() {
               <Card title="Mascotas">
                 <ul className="divide-y text-sm">
                   {mascotas.filter((m) => m.idCliente === cliente.id).map((m) => (
-                    <li key={m.id} className="flex items-center justify-between py-2"><span><b>{m.nombre}</b> · {m.especie} · {m.raza} · {m.pesoKg} kg · {m.edad}</span><button onClick={() => setEditMasc(m)} className="text-brand-600"><Pencil size={14} /></button></li>
+                    <li key={m.id} className="flex items-center justify-between py-2"><span><b>{m.nombre}</b> · {m.especie} · {m.raza} · {m.pesoKg} kg · {m.edad}</span><button onClick={() => setEditMasc(m)} className="text-brand-600"><Pencil size={16} /></button></li>
                   ))}
                 </ul>
               </Card>

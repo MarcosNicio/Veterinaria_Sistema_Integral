@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import { urlArchivo } from "../api/client.js";
@@ -44,7 +45,7 @@ export function Panel({ title, action, children, className = "" }) {
 }
 
 export function TextLink({ to, children }) {
-  return <Link className="text-link" to={to}>{children}<ArrowRight size={14} /></Link>;
+  return <Link className="text-link" to={to}>{children}<ArrowRight size={16} /></Link>;
 }
 
 const ESPECIES = {
@@ -65,4 +66,47 @@ export function PetAvatar({ pet, size = "normal" }) {
 
 export function DemoNotice({ children }) {
   return <p className="demo-notice" role="status">{children}</p>;
+}
+
+// Ventana emergente (modal) reutilizable del portal del cliente
+export function Modal({ title, onClose, children, wide = false, cerrarConFondo = true }) {
+  useEffect(() => {
+    const alTeclear = (e) => { if (e.key === "Escape") onClose?.(); };
+    window.addEventListener("keydown", alTeclear);
+    return () => window.removeEventListener("keydown", alTeclear);
+  }, [onClose]);
+  return (
+    <div className="client-modal-backdrop" onClick={cerrarConFondo ? onClose : undefined} role="presentation">
+      <div aria-modal="true" aria-label={title} className={`client-modal ${wide ? "client-modal-wide" : ""}`} onClick={(e) => e.stopPropagation()} role="dialog">
+        <header className="client-modal-header">
+          <h2>{title}</h2>
+          {onClose && <button aria-label="Cerrar" className="client-modal-close" onClick={onClose} type="button">×</button>}
+        </header>
+        <div className="client-modal-body">{children}</div>
+      </div>
+    </div>
+  );
+}
+
+// Selector de paginado (10 / 20 / 50) con navegación entre páginas
+export const OPCIONES_PAGINADO = [10, 20, 50];
+export function Paginador({ total, pagina, porPagina, onPagina, onPorPagina }) {
+  const paginas = Math.max(1, Math.ceil(total / porPagina));
+  const desde = total === 0 ? 0 : (pagina - 1) * porPagina + 1;
+  const hasta = Math.min(total, pagina * porPagina);
+  return (
+    <div className="client-pager">
+      <label>Mostrar
+        <select aria-label="Elementos por página" onChange={(e) => onPorPagina(Number(e.target.value))} value={porPagina}>
+          {OPCIONES_PAGINADO.map((n) => <option key={n} value={n}>{n}</option>)}
+        </select>
+      </label>
+      <span>{desde}–{hasta} de {total}</span>
+      <div>
+        <button aria-label="Página anterior" disabled={pagina <= 1} onClick={() => onPagina(pagina - 1)} type="button">‹</button>
+        <strong>{pagina} / {paginas}</strong>
+        <button aria-label="Página siguiente" disabled={pagina >= paginas} onClick={() => onPagina(pagina + 1)} type="button">›</button>
+      </div>
+    </div>
+  );
 }

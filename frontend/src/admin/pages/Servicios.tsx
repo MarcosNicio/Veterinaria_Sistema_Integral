@@ -38,13 +38,13 @@ function ServicioModal({ servicio, onClose }: { servicio?: Servicio; onClose: ()
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div className="sm:col-span-2"><Field label="Nombre"><input className={inputCls} value={f.nombre} onChange={(e) => setF({ ...f, nombre: e.target.value })} /></Field></div>
         <Field label="Categoría"><select className={inputCls} value={f.idCategoria} onChange={(e) => setF({ ...f, idCategoria: Number(e.target.value) })}>{categorias.filter((c) => c.activo || c.id === f.idCategoria).map((c) => <option key={c.id} value={c.id}>{c.nombre}</option>)}</select></Field>
-        <Field label="Tipo de consultorio requerido"><select className={inputCls} value={f.idTipo} onChange={(e) => setF({ ...f, idTipo: Number(e.target.value) })}>{tipos.filter((t) => t.activo || t.id === f.idTipo).map((t) => <option key={t.id} value={t.id}>{t.nombre}</option>)}</select></Field>
+        <Field label="Tipo de consulta requerido"><select className={inputCls} value={f.idTipo} onChange={(e) => setF({ ...f, idTipo: Number(e.target.value) })}>{tipos.filter((t) => t.activo || t.id === f.idTipo).map((t) => <option key={t.id} value={t.id}>{t.nombre}</option>)}</select></Field>
         <Field label="Duración (minutos)"><input type="number" min="5" step="5" className={inputCls} value={f.duracion} onChange={(e) => setF({ ...f, duracion: e.target.value })} /></Field>
         <Field label="Precio base (MXN)"><input type="number" min="0" step="0.01" className={inputCls} value={f.precioBase} onChange={(e) => setF({ ...f, precioBase: e.target.value })} /></Field>
         <div className="sm:col-span-2"><Field label="Descripción"><textarea className={inputCls} rows={2} value={f.descripcion} onChange={(e) => setF({ ...f, descripcion: e.target.value })} /></Field></div>
         <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={f.activo} onChange={(e) => setF({ ...f, activo: e.target.checked })} /> Servicio activo</label>
       </div>
-      {servicio && <p className="mt-3 flex gap-2 rounded-lg bg-sky-50 p-3 text-xs text-sky-800"><Info size={14} className="mt-0.5 shrink-0" />{AVISO_PRECIOS}</p>}
+      {servicio && <p className="mt-3 flex gap-2 rounded-lg bg-sky-50 p-3 text-xs text-sky-800"><Info size={16} className="mt-0.5 shrink-0" />{AVISO_PRECIOS}</p>}
       <div className="mt-5 flex justify-end gap-2"><Button variant="ghost" onClick={onClose}>Cancelar</Button><Button disabled={!valido} onClick={() => { saveServicio({ id: servicio?.id, ...f, duracion: Number(f.duracion), precioBase: Number(f.precioBase) }); toast('Servicio guardado.'); onClose() }}>Guardar</Button></div>
     </Modal>
   )
@@ -85,15 +85,15 @@ function TarifasModal({ servicio, onClose }: { servicio: Servicio; onClose: () =
                 <input type="number" min="0" step="0.01" className={inputCls} placeholder="Peso mín. kg" value={f.pesoMin} onChange={(e) => upd(i, { pesoMin: e.target.value })} />
                 <input type="number" min="0" step="0.01" className={inputCls} placeholder="Peso máx. kg" value={f.pesoMax} onChange={(e) => upd(i, { pesoMax: e.target.value })} />
                 <input type="number" min="0" step="0.01" className={inputCls} placeholder="Precio" value={f.precio} onChange={(e) => upd(i, { precio: e.target.value })} />
-                <button onClick={() => setFilas(filas.filter((_, j) => j !== i))} className="text-red-500" aria-label="Quitar regla"><Trash2 size={15} /></button>
+                <button onClick={() => setFilas(filas.filter((_, j) => j !== i))} className="text-red-500" aria-label="Quitar regla"><Trash2 size={16} /></button>
               </div>
               {err && <p className="mt-1 pl-9 text-xs text-red-600">{err}</p>}
             </div>
           )
         })}
       </div>
-      <Button variant="secondary" className="mt-3" onClick={() => setFilas([...filas, { especie: 'Perro', pesoMin: '', pesoMax: '', precio: '' }])}><Plus size={14} /> Agregar regla</Button>
-      <p className="mt-4 flex gap-2 rounded-lg bg-sky-50 p-3 text-xs text-sky-800"><Info size={14} className="mt-0.5 shrink-0" />{AVISO_PRECIOS}</p>
+      <Button variant="secondary" className="mt-3" onClick={() => setFilas([...filas, { especie: 'Perro', pesoMin: '', pesoMax: '', precio: '' }])}><Plus size={16} /> Agregar regla</Button>
+      <p className="mt-4 flex gap-2 rounded-lg bg-sky-50 p-3 text-xs text-sky-800"><Info size={16} className="mt-0.5 shrink-0" />{AVISO_PRECIOS}</p>
       <div className="mt-5 flex justify-end gap-2"><Button variant="ghost" onClick={onClose}>Cancelar</Button><Button disabled={hayErrores} onClick={() => { saveTarifas(servicio.id, filas.map((f) => ({ especie: f.especie, pesoMin: Number(f.pesoMin), pesoMax: Number(f.pesoMax), precio: Number(f.precio) }))); toast('Tarifas guardadas.'); onClose() }}>Guardar tarifas</Button></div>
     </Modal>
   )
@@ -134,8 +134,8 @@ export default function Servicios() {
                     <td className="px-3 py-3"><Pill tone={s.activo ? 'green' : 'slate'}>{s.activo ? 'Activo' : 'Inactivo'}</Pill></td>
                     <td className="px-3 py-3"><div className="flex justify-end gap-1">
                       <Button variant="secondary" className="!px-2 !py-1" onClick={() => setTarifasDe(s)}>Tarifas</Button>
-                      <Button variant="secondary" className="!px-2 !py-1" onClick={() => setModalSvc({ s })}><Pencil size={13} /></Button>
-                      {s.activo ? <Button variant="danger" className="!px-2 !py-1" onClick={() => setBaja({ tipo: 'svc', id: s.id, nombre: s.nombre })}><Power size={13} /></Button> : <Button variant="secondary" className="!px-2 !py-1" onClick={() => { toggleServicio(s.id); toast('Servicio reactivado.') }}>Reactivar</Button>}
+                      <Button variant="secondary" className="!px-2 !py-1" onClick={() => setModalSvc({ s })}><Pencil size={16} /></Button>
+                      {s.activo ? <Button variant="danger" className="!px-2 !py-1" onClick={() => setBaja({ tipo: 'svc', id: s.id, nombre: s.nombre })}><Power size={16} /></Button> : <Button variant="secondary" className="!px-2 !py-1" onClick={() => { toggleServicio(s.id); toast('Servicio reactivado.') }}>Reactivar</Button>}
                     </div></td>
                   </tr>
                 ))}
@@ -153,8 +153,8 @@ export default function Servicios() {
                 <td className="px-3 py-3">{servicios.filter((s) => s.idCategoria === c.id).length}</td>
                 <td className="px-3 py-3"><Pill tone={c.activo ? 'green' : 'slate'}>{c.activo ? 'Activa' : 'Inactiva'}</Pill></td>
                 <td className="px-3 py-3"><div className="flex justify-end gap-1">
-                  <Button variant="secondary" className="!px-2 !py-1" onClick={() => setModalCat({ c })}><Pencil size={13} /> Editar</Button>
-                  {c.activo ? <Button variant="danger" className="!px-2 !py-1" onClick={() => setBaja({ tipo: 'cat', id: c.id, nombre: c.nombre })}><Power size={13} /> Dar de baja</Button> : <Button variant="secondary" className="!px-2 !py-1" onClick={() => { toggleCategoria(c.id); toast('Categoría reactivada.') }}>Reactivar</Button>}
+                  <Button variant="secondary" className="!px-2 !py-1" onClick={() => setModalCat({ c })}><Pencil size={16} /> Editar</Button>
+                  {c.activo ? <Button variant="danger" className="!px-2 !py-1" onClick={() => setBaja({ tipo: 'cat', id: c.id, nombre: c.nombre })}><Power size={16} /> Dar de baja</Button> : <Button variant="secondary" className="!px-2 !py-1" onClick={() => { toggleCategoria(c.id); toast('Categoría reactivada.') }}>Reactivar</Button>}
                 </div></td>
               </tr>
             ))}

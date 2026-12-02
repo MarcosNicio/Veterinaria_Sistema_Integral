@@ -75,7 +75,8 @@ interface AdminStore extends Datos {
   passwordInicial: boolean
   cargando: boolean
   aviso: string
-  saveUsuario: (u: Nuevo<Usuario> & { password?: string }) => void
+  /** Devuelve null si se guardó o el mensaje de error del servidor (el formulario sigue abierto con sus datos). */
+  saveUsuario: (u: Nuevo<Usuario> & { password?: string }) => Promise<string | null>
   toggleUsuario: (id: number) => void
   setJornada: (idUsuario: number, turnos: { dia: number; inicio: string; fin: string }[]) => void
   saveBloqueo: (b: Nuevo<Bloqueo>) => void
@@ -168,9 +169,15 @@ export function AdminProvider({ children }: { children: ReactNode }) {
     fn().catch((e) => setAviso(textoError(e))).finally(() => { void recargar() })
   }, [recargar])
 
+  /** Como `run`, pero devuelve el error para mostrarlo dentro del formulario sin cerrarlo. */
+  const runRes = useCallback(async (fn: () => Promise<unknown>): Promise<string | null> => {
+    setAviso('')
+    try { await fn(); return null } catch (e) { return textoError(e) } finally { void recargar() }
+  }, [recargar])
+
   const value: AdminStore = useMemo(() => ({
     ...d, passwordInicial: false, cargando, aviso,
-    saveUsuario: (u) => run(async () => {
+    saveUsuario: (u) => runRes(async () => {
       if (u.id) await api(`/api/personal/${u.id}`, { method: 'PUT', body: { nombre: u.nombre, apellidos: u.apellidos, telefono: u.telefono, cedulaProfesional: u.cedula ?? null, especialidadEspecies: u.especialidades ?? null } })
       else await api('/api/personal', { method: 'POST', body: { correo: u.correo, password: u.password, rol: u.rol, nombre: u.nombre, apellidos: u.apellidos, telefono: u.telefono, cedulaProfesional: u.cedula ?? null, especialidadEspecies: u.especialidades ?? null } })
     }),

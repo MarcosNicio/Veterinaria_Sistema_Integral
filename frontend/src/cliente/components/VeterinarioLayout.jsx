@@ -50,7 +50,7 @@ export default function VeterinarioLayout() {
       <aside className={`sidebar veterinarian-sidebar ${mobileNavOpen ? "sidebar-open" : ""} ${sidebarCollapsed ? "sidebar-collapsed" : ""}`}>
         <div className="sidebar-header">
           <Link className="brand" to="/veterinario/inicio" aria-label="Veterinaria, mi jornada">
-            <span className="brand-mark"><PawPrint size={21} strokeWidth={2.2} /></span>
+            <span className="brand-mark"><PawPrint size={20} strokeWidth={2.2} /></span>
             <span>Veterinaria</span>
           </Link>
           <button
@@ -60,7 +60,7 @@ export default function VeterinarioLayout() {
             title={sidebarCollapsed ? "Expandir barra lateral" : "Contraer barra lateral"}
             onClick={() => setSidebarCollapsed((collapsed) => !collapsed)}
           >
-            {sidebarCollapsed ? <ChevronRight size={17} /> : <ChevronLeft size={17} />}
+            {sidebarCollapsed ? <ChevronRight size={16} /> : <ChevronLeft size={16} />}
           </button>
         </div>
         <span className="vet-sidebar-section-label">Área clínica</span>
@@ -74,14 +74,14 @@ export default function VeterinarioLayout() {
               title={sidebarCollapsed ? `${label}${projected ? " · Fase 2" : ""}` : undefined}
               to={to}
             >
-              <Icon size={19} strokeWidth={1.8} /><span>{label}</span>
+              <Icon size={20} strokeWidth={1.8} /><span>{label}</span>
               {projected && !sidebarCollapsed && <small>Fase 2</small>}
             </NavLink>
           ))}
         </nav>
         <div className="sidebar-bottom">
           <div className="help-card veterinarian-help-card">
-            <span className="help-icon"><Clock3 size={17} /></span>
+            <span className="help-icon"><Clock3 size={16} /></span>
             <div><strong>Turno de hoy</strong><span>{hoy?.horario ?? "Sin turno hoy"}</span><Link to="/veterinario/disponibilidad">Ver disponibilidad</Link></div>
           </div>
           <div className="vet-sidebar-user">
@@ -95,7 +95,7 @@ export default function VeterinarioLayout() {
       <main className={`main-area veterinarian-main-area ${sidebarCollapsed ? "main-area-collapsed" : ""}`}>
         <header className="topbar veterinarian-topbar">
           <button className="icon-button mobile-menu-button" type="button" aria-label="Abrir menú" onClick={() => setMobileNavOpen((open) => !open)}>
-            <Menu size={21} />
+            <Menu size={20} />
           </button>
           <div className="topbar-title"><span>Veterinaria</span></div>
           <div className="topbar-actions">
@@ -140,7 +140,7 @@ export default function VeterinarioLayout() {
                   setUserMenuOpen(false);
                 }}
               >
-                <Bell size={19} />
+                <Bell size={20} />
                 {unread > 0 && <i />}
               </button>
               {notificationsOpen && (
@@ -180,8 +180,8 @@ export default function VeterinarioLayout() {
               </button>
               {userMenuOpen && (
                 <div className="user-dropdown">
-                  <Link to="/veterinario/perfil" onClick={() => setUserMenuOpen(false)}><Settings size={15} /> Mi perfil profesional</Link>
-                  <button type="button" onClick={() => { cerrarSesion(); navigate("/login", { replace: true }); }}><LogOut size={15} /> Cerrar sesión</button>
+                  <Link to="/veterinario/perfil" onClick={() => setUserMenuOpen(false)}><Settings size={16} /> Mi perfil profesional</Link>
+                  <button type="button" onClick={() => { cerrarSesion(); navigate("/login", { replace: true }); }}><LogOut size={16} /> Cerrar sesión</button>
                 </div>
               )}
             </div>

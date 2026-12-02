@@ -11,7 +11,7 @@ export default function DetalleCitaVeterinario() {
   const patient = appointment && getPatient(appointment.mascotaId);
 
   if (!appointment || !patient) {
-    return <div className="vet-page"><VeterinarioPageHeader title="Cita no encontrada" description="La cita solicitada no está disponible en estos datos de demostración." /><Link className="secondary-button" to="/veterinario/agenda"><ArrowLeft size={15} /> Regresar a mi agenda</Link></div>;
+    return <div className="vet-page"><VeterinarioPageHeader title="Cita no encontrada" description="La cita solicitada no está disponible en estos datos de demostración." /><Link className="secondary-button" to="/veterinario/agenda"><ArrowLeft size={16} /> Regresar a mi agenda</Link></div>;
   }
 
   const allergy = patient.alergias.find((item) => !item.toLowerCase().includes("ninguna"));
@@ -26,7 +26,7 @@ export default function DetalleCitaVeterinario() {
             <div className="vet-record-header">
               <AnimalAvatar patient={patient} />
               <span><strong>{patient.nombre}</strong><small>{patient.especie} · {patient.raza} · {patient.sexo} · {patient.edad} · {patient.peso}</small></span>
-              <Link className="secondary-button" to={`/veterinario/pacientes/${patient.id}`}><ClipboardList size={14} /> Ver expediente</Link>
+              <Link className="secondary-button" to={`/veterinario/pacientes/${patient.id}`}><ClipboardList size={16} /> Ver expediente</Link>
             </div>
             <div className="vet-appointment-info-grid">
               <Info label="Propietario" value={appointment.propietario} />
@@ -44,9 +44,9 @@ export default function DetalleCitaVeterinario() {
         <div className="vet-aside-column">
           <VeterinarioPanel title="Acciones clínicas">
             <p className="muted-copy">Los cambios de llegada y estado operativo corresponden a recepción.</p>
-            <Link className="primary-button full-button" to={consultationHref}><Stethoscope size={15} /> {appointment.estado === "EN_ATENCION" ? "Continuar consulta SOAP" : "Abrir consulta SOAP"}</Link>
+            <Link className="primary-button full-button" to={consultationHref}><Stethoscope size={16} /> {appointment.estado === "EN_ATENCION" ? "Continuar consulta SOAP" : "Abrir consulta SOAP"}</Link>
             <Link className="secondary-button full-button" to={`/veterinario/pacientes/${patient.id}`}>Consultar expediente completo</Link>
-            <Link className="secondary-button full-button" to="/veterinario/agenda"><ArrowLeft size={14} /> Regresar a la agenda</Link>
+            <Link className="secondary-button full-button" to="/veterinario/agenda"><ArrowLeft size={16} /> Regresar a la agenda</Link>
           </VeterinarioPanel>
           <VeterinarioPanel title="Estado operativo"><div className="vet-state-detail"><EstadoVeterinario status={appointment.estado} /><span>Asignada a Dra. Beatriz Jiménez</span></div></VeterinarioPanel>
         </div>

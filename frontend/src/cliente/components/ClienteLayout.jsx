@@ -1,3 +1,4 @@
+import { CargaVista } from "../../shared/CargaVista.tsx";
 import { useState } from "react";
 import {
   Bell,
@@ -74,8 +75,7 @@ export default function ClienteLayout() {
       <aside className={`sidebar ${mobileNavOpen ? "sidebar-open" : ""} ${sidebarCollapsed ? "sidebar-collapsed" : ""}`}>
         <div className="sidebar-header">
           <Link className="brand" to="/cliente/inicio" aria-label="Veterinaria, inicio">
-            <span className="brand-mark"><PawPrint size={21} strokeWidth={2.2} /></span>
-            <span>Veterinaria</span>
+            <span className="brand-mark"><PawPrint size={20} strokeWidth={2.2} /></span>
           </Link>
           <button
             className="sidebar-toggle"
@@ -84,10 +84,9 @@ export default function ClienteLayout() {
             title={sidebarCollapsed ? "Expandir barra lateral" : "Contraer barra lateral"}
             onClick={() => setSidebarCollapsed((collapsed) => !collapsed)}
           >
-            {sidebarCollapsed ? <ChevronRight size={17} /> : <ChevronLeft size={17} />}
+            {sidebarCollapsed ? <ChevronRight size={16} /> : <ChevronLeft size={16} />}
           </button>
         </div>
-        <span className="workspace-label">Navegación</span>
         <nav className="main-nav" aria-label="Navegación principal">
           {navigation.map(({ label, to, icon: Icon, end }) => (
             <NavLink
@@ -98,13 +97,13 @@ export default function ClienteLayout() {
               title={sidebarCollapsed ? label : undefined}
               to={to}
             >
-              <Icon size={19} strokeWidth={1.8} /><span>{label}</span>
+              <Icon size={20} strokeWidth={1.8} /><span>{label}</span>
             </NavLink>
           ))}
         </nav>
         <div className="sidebar-bottom">
           <div className="help-card">
-            <span className="help-icon"><CircleHelp size={18} /></span>
+            <span className="help-icon"><CircleHelp size={20} /></span>
             <div><strong>¿Necesitas ayuda?</strong><span>Estamos para ti y tus mascotas.</span><a href="mailto:contacto@veterinaria.com">Contáctanos</a></div>
           </div>
         </div>
@@ -113,7 +112,7 @@ export default function ClienteLayout() {
       <main className={`main-area ${sidebarCollapsed ? "main-area-collapsed" : ""}`}>
         <header className="topbar">
           <button className="icon-button mobile-menu-button" type="button" aria-label="Abrir menú" onClick={() => setMobileNavOpen((open) => !open)}>
-            <Menu size={21} />
+            <Menu size={20} />
           </button>
           <div className="topbar-title"><span>Veterinaria</span></div>
           <div className="topbar-actions">
@@ -125,7 +124,7 @@ export default function ClienteLayout() {
                 aria-expanded={notificationsOpen}
                 onClick={() => { setNotificationsOpen((open) => !open); setUserMenuOpen(false); }}
               >
-                <Bell size={19} />{avisos.length > 0 && <i />}
+                <Bell size={20} />{avisos.length > 0 && <i />}
               </button>
               {notificationsOpen && <NotificationPopover notificaciones={avisos} onClose={() => setNotificationsOpen(false)} />}
             </div>
@@ -148,7 +147,7 @@ export default function ClienteLayout() {
             </div>
           </div>
         </header>
-        <div className="page-content" key={location.pathname}><Outlet /></div>
+        <div className="page-content" key={location.pathname}><CargaVista clave={location.pathname}><Outlet /></CargaVista></div>
       </main>
     </div>
   );

@@ -106,16 +106,16 @@ export default function Cobrar() {
                         <td className="text-center">
                           {clinico ? d.cantidad : (
                             <span className="inline-flex items-center gap-1">
-                              <button onClick={() => cambiarCant(d.id, -1)} className="rounded border p-0.5 hover:bg-slate-100"><Minus size={12} /></button>{d.cantidad}
-                              <button onClick={() => cambiarCant(d.id, 1)} className="rounded border p-0.5 hover:bg-slate-100"><Plus size={12} /></button>
+                              <button onClick={() => cambiarCant(d.id, -1)} className="rounded border p-0.5 hover:bg-slate-100"><Minus size={16} /></button>{d.cantidad}
+                              <button onClick={() => cambiarCant(d.id, 1)} className="rounded border p-0.5 hover:bg-slate-100"><Plus size={16} /></button>
                             </span>
                           )}
                         </td>
                         <td className="text-right">{money(d.precioUnitarioSnapshot)}</td>
                         <td className="text-right font-medium">{money(d.precioUnitarioSnapshot * d.cantidad)}</td>
                         <td className="pl-2 text-right">
-                          {clinico ? <span title="Partida clínica: no se puede modificar" className="text-slate-300"><Lock size={14} /></span> : (
-                            <button onClick={() => setDetalles((ds) => ds.filter((x) => x.id !== d.id))} className="text-red-500 hover:text-red-700"><Trash2 size={14} /></button>
+                          {clinico ? <span title="Partida clínica: no se puede modificar" className="text-slate-300"><Lock size={16} /></span> : (
+                            <button onClick={() => setDetalles((ds) => ds.filter((x) => x.id !== d.id))} className="text-red-500 hover:text-red-700"><Trash2 size={16} /></button>
                           )}
                         </td>
                       </tr>
@@ -131,14 +131,14 @@ export default function Cobrar() {
             </dl>
           </Card>
           <Card title="Agregar producto de tienda">
-            <div className="relative mb-3"><Search size={15} className="absolute left-3 top-2.5 text-slate-400" /><input className={`${inputCls} pl-9`} placeholder="Buscar por nombre o SKU…" value={busq} onChange={(e) => setBusq(e.target.value)} /></div>
+            <div className="relative mb-3"><Search size={16} className="absolute left-3 top-2.5 text-slate-400" /><input className={`${inputCls} pl-9`} placeholder="Buscar por nombre o SKU…" value={busq} onChange={(e) => setBusq(e.target.value)} /></div>
             <ul className="max-h-56 divide-y overflow-auto rounded-lg border">
               {resultados.map((p) => {
                 const disp = p.stock - enCarrito(p.id)
                 return (
                   <li key={p.id} className="flex items-center justify-between px-3 py-2 text-sm">
                     <div><b>{p.nombre}</b><span className="block text-xs text-slate-500">{p.sku} · {money(p.precioUnitario)} · <span className={disp <= 0 ? 'font-medium text-red-600' : p.stock <= 3 ? 'text-amber-600' : ''}>{disp <= 0 ? 'Sin stock disponible' : `Stock: ${disp}`}</span></span></div>
-                    <Button variant="secondary" disabled={disp <= 0} onClick={() => agregar(p.id)}><Plus size={14} /> Agregar</Button>
+                    <Button variant="secondary" disabled={disp <= 0} onClick={() => agregar(p.id)}><Plus size={16} /> Agregar</Button>
                   </li>
                 )
               })}
@@ -152,7 +152,7 @@ export default function Cobrar() {
               <div key={p.uid} className="rounded-lg border border-slate-200 p-3">
                 <div className="mb-2 flex items-center gap-2">
                   <select className={inputCls} value={p.metodo} onChange={(e) => setPago(p.uid, { metodo: e.target.value as MetodoPago })}>{metodos.map((m) => <option key={m} value={m}>{etiqueta(m)}</option>)}</select>
-                  {pagos.length > 1 && <button onClick={() => setPagos((ps) => ps.filter((x) => x.uid !== p.uid))} className="text-red-500"><Trash2 size={15} /></button>}
+                  {pagos.length > 1 && <button onClick={() => setPagos((ps) => ps.filter((x) => x.uid !== p.uid))} className="text-red-500"><Trash2 size={16} /></button>}
                 </div>
                 <div className="flex gap-2">
                   <input type="number" min="0" step="0.01" placeholder="Monto" className={inputCls} value={p.monto} onChange={(e) => setPago(p.uid, { monto: e.target.value })} />
@@ -161,7 +161,7 @@ export default function Cobrar() {
                 {p.metodo !== 'EFECTIVO' && <input className={`${inputCls} mt-2`} placeholder={p.metodo === 'TARJETA' ? 'Autorización / referencia' : 'Clave de rastreo / referencia'} value={p.referencia} onChange={(e) => setPago(p.uid, { referencia: e.target.value })} />}
               </div>
             ))}
-            <Button variant="secondary" className="w-full" onClick={() => setPagos((ps) => [...ps, { uid: Date.now(), metodo: 'TARJETA', monto: '', referencia: '' }])}><Plus size={14} /> Agregar pago (pago mixto)</Button>
+            <Button variant="secondary" className="w-full" onClick={() => setPagos((ps) => [...ps, { uid: Date.now(), metodo: 'TARJETA', monto: '', referencia: '' }])}><Plus size={16} /> Agregar pago (pago mixto)</Button>
           </div>
 
           <dl className="mt-4 space-y-1 border-t pt-3 text-sm">

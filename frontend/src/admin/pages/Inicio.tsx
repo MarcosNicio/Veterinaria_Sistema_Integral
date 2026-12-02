@@ -34,7 +34,7 @@ export default function Inicio() {
             <ul className="divide-y">
               {bajos.map((p) => (
                 <li key={p.id} className="flex items-center justify-between py-2.5 text-sm">
-                  <span className="flex items-center gap-2"><AlertTriangle size={15} className={p.stockActual === 0 ? 'text-red-500' : 'text-amber-500'} /><span><b>{p.nombre}</b><span className="block text-xs text-slate-500">{p.sku}</span></span></span>
+                  <span className="flex items-center gap-2"><AlertTriangle size={16} className={p.stockActual === 0 ? 'text-red-500' : 'text-amber-500'} /><span><b>{p.nombre}</b><span className="block text-xs text-slate-500">{p.sku}</span></span></span>
                   <Pill tone={p.stockActual === 0 ? 'red' : 'amber'}>{p.stockActual} / mín. {p.stockMinimo}</Pill>
                 </li>
               ))}

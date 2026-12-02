@@ -28,6 +28,7 @@ export function aPaciente(m) {
     alergias: por("ALERGIA", "Ninguna registrada"),
     enfermedades: por("ENFERMEDAD_CRONICA", "Ninguna registrada"),
     cirugias: ant.filter((a) => a.tipo === "CIRUGIA_PREVIA").map((a) => a.descripcion),
+    vacunasPrevias: ant.filter((a) => a.tipo === "VACUNA_PREVIA").map((a) => a.descripcion),
     historialPeso: [],
   };
 }

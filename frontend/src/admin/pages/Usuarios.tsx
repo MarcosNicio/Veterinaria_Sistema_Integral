@@ -27,6 +27,8 @@ function UsuarioModal({ usuario, onClose }: { usuario?: Usuario; onClose: () => 
   if (esPersonal && !f.telefono.trim()) errores.push('El teléfono es obligatorio para el personal.')
   if (f.rol === 'VETERINARIO' && (!f.cedula.trim() || !f.especialidades.trim())) errores.push('Veterinario: cédula profesional y especies que atiende son obligatorias.')
   const set = (c: Partial<typeof f>) => setF({ ...f, ...c })
+  const [errorServ, setErrorServ] = useState('')
+  const [guardando, setGuardando] = useState(false)
 
   return (
     <Modal title={usuario ? 'Editar usuario' : 'Nuevo usuario'} onClose={onClose} wide>
@@ -49,13 +51,17 @@ function UsuarioModal({ usuario, onClose }: { usuario?: Usuario; onClose: () => 
         )}
       </div>
       {errores.length > 0 && <ul className="mt-3 list-disc pl-5 text-xs text-red-600">{errores.map((e) => <li key={e}>{e}</li>)}</ul>}
+      {errorServ && <p className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">{errorServ}</p>}
       <div className="mt-5 flex justify-end gap-2">
         <Button variant="ghost" onClick={onClose}>Cancelar</Button>
-        <Button disabled={errores.length > 0} onClick={() => {
-          saveUsuario({ id: usuario?.id, password: f.password || undefined, correo: f.correo, rol: f.rol, activo: f.activo, nombre: f.nombre, apellidos: f.apellidos, telefono: f.telefono, cedula: esPersonal ? f.cedula : undefined, especialidades: esPersonal ? f.especialidades : undefined })
+        <Button disabled={errores.length > 0 || guardando} onClick={async () => {
+          setGuardando(true); setErrorServ('')
+          const err = await saveUsuario({ id: usuario?.id, password: f.password || undefined, correo: f.correo, rol: f.rol, activo: f.activo, nombre: f.nombre, apellidos: f.apellidos, telefono: f.telefono, cedula: esPersonal ? f.cedula : undefined, especialidades: esPersonal ? f.especialidades : undefined })
+          setGuardando(false)
+          if (err) { setErrorServ(err); return } // se conserva el formulario con lo capturado
           toast(usuario ? 'Usuario actualizado.' : 'Usuario creado.')
           onClose()
-        }}>Guardar</Button>
+        }}>{guardando ? 'Guardando…' : 'Guardar'}</Button>
       </div>
     </Modal>
   )
@@ -98,9 +104,9 @@ export default function Usuarios() {
                 <td className="px-3 py-3 text-slate-600">{u.telefono}</td>
                 <td className="px-3 py-3"><Pill tone={u.activo ? 'green' : 'slate'}>{u.activo ? 'Activo' : 'Inactivo'}</Pill></td>
                 <td className="px-3 py-3"><div className="flex justify-end gap-1">
-                  <Button variant="secondary" className="!px-2 !py-1" onClick={() => setModal({ u })}><Pencil size={13} /> Editar</Button>
-                  <Button variant="secondary" className="!px-2 !py-1" onClick={() => setReset({ u, pw: `Tmp-${Math.random().toString(36).slice(2, 8)}!` })}><KeyRound size={13} /> Restablecer</Button>
-                  {u.activo ? <Button variant="danger" className="!px-2 !py-1" onClick={() => setBaja(u)}><Power size={13} /> Dar de baja</Button> : <Button variant="secondary" className="!px-2 !py-1" onClick={() => { toggleUsuario(u.id); toast('Usuario reactivado.') }}>Reactivar</Button>}
+                  <Button variant="secondary" className="!px-2 !py-1" onClick={() => setModal({ u })}><Pencil size={16} /> Editar</Button>
+                  <Button variant="secondary" className="!px-2 !py-1" onClick={() => setReset({ u, pw: `Tmp-${Math.random().toString(36).slice(2, 8)}!` })}><KeyRound size={16} /> Restablecer</Button>
+                  {u.activo ? <Button variant="danger" className="!px-2 !py-1" onClick={() => setBaja(u)}><Power size={16} /> Dar de baja</Button> : <Button variant="secondary" className="!px-2 !py-1" onClick={() => { toggleUsuario(u.id); toast('Usuario reactivado.') }}>Reactivar</Button>}
                 </div></td>
               </tr>
             ))}

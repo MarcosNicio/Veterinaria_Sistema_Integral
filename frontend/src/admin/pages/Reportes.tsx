@@ -50,7 +50,7 @@ export default function Reportes() {
 
   return (
     <>
-      <PageHeader title="Reportes y Analítica" subtitle="Tablero ejecutivo construido sobre los snapshots y la auditoría del sistema" actions={<Button variant="secondary" onClick={exportar}><Download size={15} /> Exportar CSV</Button>} />
+      <PageHeader title="Reportes y Analítica" subtitle="Tablero ejecutivo construido sobre los snapshots y la auditoría del sistema" actions={<Button variant="secondary" onClick={exportar}><Download size={16} /> Exportar CSV</Button>} />
       <div className="mb-4 flex flex-wrap items-center gap-3">
         <label className="flex items-center gap-2 text-sm">Desde <input type="date" className={`${inputCls} !w-auto`} value={desde} onChange={(e) => setDesde(e.target.value)} /></label>
         <label className="flex items-center gap-2 text-sm">Hasta <input type="date" className={`${inputCls} !w-auto`} value={hasta} onChange={(e) => setHasta(e.target.value)} /></label>

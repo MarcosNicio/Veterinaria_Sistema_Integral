@@ -11,7 +11,7 @@ export default function MiDisponibilidad() {
 
   return (
     <div className="vet-page">
-      <VeterinarioPageHeader title="Mi disponibilidad" description="Consulta tu horario semanal y los bloqueos registrados por la clínica." action={<span className="vet-profile-pill"><CalendarClock size={15} /> Horario de la clínica</span>} />
+      <VeterinarioPageHeader title="Mi disponibilidad" description="Consulta tu horario semanal y los bloqueos registrados por la clínica." action={<span className="vet-profile-pill"><CalendarClock size={16} /> Horario de la clínica</span>} />
       <div className="vet-page-grid">
         <div className="vet-main-column">
           <VeterinarioPanel title="Horario semanal">

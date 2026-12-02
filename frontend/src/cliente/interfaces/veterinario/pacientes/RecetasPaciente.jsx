@@ -16,7 +16,7 @@ export default function RecetasPaciente() {
     <VeterinarioPanel title="Recetas médicas" action={<span className="vet-cell-muted">{recipes.length} recetas en el expediente</span>}>
       {recipes.length ? recipes.map(({ appointment, prescription }) => (
         <article className="vet-prescription-card" key={appointment.id}>
-          <span className="vet-prescription-icon"><FileText size={18} /></span>
+          <span className="vet-prescription-icon"><FileText size={20} /></span>
           <span><strong>{prescription.medicamento}</strong><small>{dateLabel(appointment.fecha)} · {appointment.servicio}</small><small>{prescription.indicaciones || "Sin indicaciones adicionales"}</small></span>
           <BotonPdfReceta idReceta={prescription.idReceta} />
         </article>

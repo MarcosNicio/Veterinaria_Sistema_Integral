@@ -18,7 +18,7 @@ export default function DirectorioPacientes() {
     <div className="vet-page">
       <VeterinarioPageHeader title="Directorio de pacientes" description="Busca pacientes por nombre, especie, raza o propietario y abre su expediente clínico." />
       <div className="vet-filter-row">
-        <label className="vet-filter-field grow"><span>Buscar paciente</span><span className="vet-inline-search"><Search size={14} /><input onChange={(event) => setSearch(event.target.value)} placeholder="Nombre, raza o propietario" type="search" value={search} /></span></label>
+        <label className="vet-filter-field grow"><span>Buscar paciente</span><span className="vet-inline-search"><Search size={16} /><input onChange={(event) => setSearch(event.target.value)} placeholder="Nombre, raza o propietario" type="search" value={search} /></span></label>
         <label className="vet-filter-field">Especie<select onChange={(event) => setSpecies(event.target.value)} value={species}><option value="TODAS">Todas las especies</option><option value="PERRO">Perros</option><option value="GATO">Gatos</option><option value="OTRA">Otras</option></select></label>
         <span className="vet-directory-count"><strong>{filteredPatients.length}</strong> pacientes</span>
       </div>
@@ -32,7 +32,7 @@ export default function DirectorioPacientes() {
               <VeterinarioPanel className="vet-patient-card" key={patient.id}>
                 <div className="vet-patient-card-head"><AnimalAvatar patient={patient} /><span><h2>{patient.nombre}</h2><p>{patient.especie} · {patient.raza} · {patient.edad}</p></span><EstadoVeterinario status="ACTIVA" /></div>
                 <div className="vet-card-stats"><span>PROPIETARIO<strong>{patient.propietario}</strong></span><span>PESO ACTUAL<strong>{patient.peso}</strong></span></div>
-                <div className="vet-patient-card-foot"><span><UserRound size={13} /> {patient.telefono}</span><span>{lastAppointment ? `Cita ${lastAppointment.fecha}` : "Sin citas registradas"}</span></div>
+                <div className="vet-patient-card-foot"><span><UserRound size={16} /> {patient.telefono}</span><span>{lastAppointment ? `Cita ${lastAppointment.fecha}` : "Sin citas registradas"}</span></div>
                 <Link className="secondary-button full-button" to={`/veterinario/pacientes/${patient.id}`}>Abrir expediente clínico</Link>
               </VeterinarioPanel>
             );

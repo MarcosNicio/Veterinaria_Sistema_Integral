@@ -9,6 +9,14 @@ import MisMascotas from "./MisMascotas.jsx";
 
 const TIPOS_FOTO = ["image/jpeg", "image/png"];
 const MAX_FOTO = 5 * 1024 * 1024;
+const ESPECIES_BASE = ["Perro", "Gato"];
+// Antecedentes que se pueden capturar al registrar a la mascota (opcionales)
+const ANTECEDENTES_ALTA = [
+  ["ALERGIA", "Alergias", "Ej. penicilina, pollo…"],
+  ["ENFERMEDAD_CRONICA", "Enfermedad crónica", "Ej. diabetes, displasia de cadera…"],
+  ["CIRUGIA_PREVIA", "Cirugía previa", "Ej. esterilización en 2023…"],
+  ["VACUNA_PREVIA", "Vacunas previas", "Ej. Rabia (marzo 2025), Séxtuple…"],
+];
 
 export default function FormularioMascota() {
   const { id } = useParams();
@@ -20,10 +28,13 @@ export default function FormularioMascota() {
   const [preview, setPreview] = useState(null);
   const [error, setError] = useState("");
   const [enviando, setEnviando] = useState(false);
+  const [especieSel, setEspecieSel] = useState("");   // Perro, Gato u "Otra"
+  const [especieOtra, setEspecieOtra] = useState(""); // especie escrita por el cliente
+  const [antecedentes, setAntecedentes] = useState({ ALERGIA: "", ENFERMEDAD_CRONICA: "", CIRUGIA_PREVIA: "", VACUNA_PREVIA: "" });
 
   useEffect(() => {
     if (!id) return;
-    api(`/api/mascotas/${id}`).then(setPet).catch((e) => setError(e.message)).finally(() => setCargando(false));
+    api(`/api/mascotas/${id}`).then((m) => { setPet(m); if (ESPECIES_BASE.includes(m.especie)) setEspecieSel(m.especie); else { setEspecieSel("Otra"); setEspecieOtra(m.especie ?? ""); } }).catch((e) => setError(e.message)).finally(() => setCargando(false));
   }, [id]);
 
   useEffect(() => () => preview && URL.revokeObjectURL(preview), [preview]);
@@ -42,10 +53,11 @@ export default function FormularioMascota() {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
     const peso = form.get("peso");
+    if (especieSel === "Otra" && !especieOtra.trim()) { setError("Escribe la especie de tu mascota."); return; }
     const cuerpo = {
       idCliente: usuario.cliente.idCliente,
       nombre: form.get("nombre").trim(),
-      especie: form.get("especie"),
+      especie: especieSel === "Otra" ? especieOtra.trim() : especieSel,
       raza: form.get("raza").trim() || null,
       fechaNacimiento: form.get("nacimiento") || null,
       sexo: form.get("sexo"),
@@ -63,6 +75,13 @@ export default function FormularioMascota() {
         const datos = new FormData();
         datos.append("archivo", archivo);
         await api(`/api/mascotas/${guardada.idMascota}/foto`, { method: "POST", formData: datos });
+      }
+      // Antecedentes capturados al registrar (solo mascota nueva): uno por cada tipo con texto
+      if (!pet) {
+        for (const [tipo] of ANTECEDENTES_ALTA) {
+          const descripcion = antecedentes[tipo].trim();
+          if (descripcion) await api(`/api/mascotas/${guardada.idMascota}/antecedentes`, { method: "POST", body: { tipo, descripcion } });
+        }
       }
       navigate("/cliente/mascotas");
     } catch (e) {
@@ -84,7 +103,7 @@ export default function FormularioMascota() {
               <h1 id="pet-modal-title">{id ? "Editar mascota" : "Registrar mascota"}</h1>
               <p>Completa los datos de tu mascota.</p>
             </div>
-            <Link aria-label="Cerrar formulario" className="pet-modal-close" to="/cliente/mascotas"><X size={17} /></Link>
+            <Link aria-label="Cerrar formulario" className="pet-modal-close" to="/cliente/mascotas"><X size={16} /></Link>
           </header>
 
           {cargando ? <p className="demo-notice">Cargando…</p> : (
@@ -92,7 +111,7 @@ export default function FormularioMascota() {
               <label className="pet-photo-upload">
                 {fotoActual
                   ? <img alt="Vista previa" src={fotoActual} style={{ width: 64, height: 64, borderRadius: "50%", objectFit: "cover" }} />
-                  : <span className="pet-photo-upload-icon"><ArrowUp size={18} /></span>}
+                  : <span className="pet-photo-upload-icon"><ArrowUp size={20} /></span>}
                 <strong>Subir fotografía</strong>
                 <small>JPG o PNG · máx. 5 MB</small>
                 <input accept="image/jpeg,image/png" aria-label="Subir fotografía de la mascota" onChange={elegirFoto} type="file" />
@@ -104,13 +123,19 @@ export default function FormularioMascota() {
               </label>
               <label className="pet-modal-field pet-modal-species">
                 <span>Especie</span>
-                <select defaultValue={pet?.especie ?? ""} name="especie" required>
+                <select onChange={(e) => setEspecieSel(e.target.value)} required value={especieSel}>
                   <option disabled value="">Selecciona especie</option>
-                  <option>Perro</option>
-                  <option>Gato</option>
-                  <option>Otra</option>
+                  <option value="Perro">Perro</option>
+                  <option value="Gato">Gato</option>
+                  <option value="Otra">Otra (escribir)</option>
                 </select>
               </label>
+              {especieSel === "Otra" && (
+                <label className="pet-modal-field pet-modal-species-other">
+                  <span>¿Qué especie es?</span>
+                  <input maxLength={50} onChange={(e) => setEspecieOtra(e.target.value)} placeholder="Ej. Conejo, Ave, Hámster…" required value={especieOtra} />
+                </label>
+              )}
               <label className="pet-modal-field pet-modal-breed">
                 <span>Raza</span>
                 <input defaultValue={pet?.raza ?? ""} maxLength={80} name="raza" placeholder="Raza o mestizo" />
@@ -137,6 +162,18 @@ export default function FormularioMascota() {
                 <label><input defaultChecked={pet?.esterilizado ?? true} name="esterilizado" type="radio" value="si" /><span>Esterilizado/a</span></label>
                 <label><input defaultChecked={pet ? !pet.esterilizado : false} name="esterilizado" type="radio" value="no" /><span>No esterilizado/a</span></label>
               </fieldset>
+
+              {!pet && (
+                <fieldset className="pet-modal-antecedentes">
+                  <legend>Antecedentes clínicos (opcional)</legend>
+                  {ANTECEDENTES_ALTA.map(([tipo, titulo, ejemplo]) => (
+                    <label className="pet-modal-field" key={tipo}>
+                      <span>{titulo}</span>
+                      <input maxLength={500} onChange={(e) => setAntecedentes((a) => ({ ...a, [tipo]: e.target.value }))} placeholder={ejemplo} value={antecedentes[tipo]} />
+                    </label>
+                  ))}
+                </fieldset>
+              )}
 
               {error && <p className="demo-notice" role="alert">{error}</p>}
               <div className="pet-modal-actions">

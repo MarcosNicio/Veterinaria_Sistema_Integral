@@ -16,6 +16,7 @@ export default function ResumenClinico() {
     ...patient.alergias.filter(isRecordedHistory).map((descripcion) => ({ tipo: "ALERGIA", descripcion })),
     ...patient.enfermedades.filter(isRecordedHistory).map((descripcion) => ({ tipo: "ENFERMEDAD_CRONICA", descripcion })),
     ...patient.cirugias.map((descripcion) => ({ tipo: "CIRUGIA_PREVIA", descripcion })),
+    ...(patient.vacunasPrevias ?? []).map((descripcion) => ({ tipo: "VACUNA_PREVIA", descripcion })),
   ];
   const lastAppointment = appointments
     .filter((appointment) => appointment.mascotaId === patient.id && appointment.estado === "COMPLETADA")
@@ -34,6 +35,7 @@ export default function ResumenClinico() {
         if (item.id !== patient.id) return item;
         if (type === "ALERGIA") return { ...item, alergias: [...item.alergias.filter(isRecordedHistory), description] };
         if (type === "ENFERMEDAD_CRONICA") return { ...item, enfermedades: [...item.enfermedades.filter(isRecordedHistory), description] };
+        if (type === "VACUNA_PREVIA") return { ...item, vacunasPrevias: [...(item.vacunasPrevias ?? []), description] };
         return { ...item, cirugias: [...item.cirugias, description] };
       }));
       setAdding(false);
@@ -52,15 +54,15 @@ export default function ResumenClinico() {
           </div>
           <div className="vet-emergency-card"><strong>Contactos de emergencia</strong><span>{patient.propietario} · {patient.telefono}</span><small>Responsable principal registrado.</small></div>
         </VeterinarioPanel>
-        <VeterinarioPanel title="Antecedentes clínicos" action={<button className="secondary-button" onClick={() => setAdding((current) => !current)} type="button"><Plus size={14} /> Agregar antecedente</button>}>
+        <VeterinarioPanel title="Antecedentes clínicos" action={<button className="secondary-button" onClick={() => setAdding((current) => !current)} type="button"><Plus size={16} /> Agregar antecedente</button>}>
           <div className="vet-antecedent-list">
             {recordItems.map((item, index) => <div className="vet-antecedent-row" key={`${item.tipo}-${index}`}><span>{antecedentLabel(item.tipo)}</span><strong>{item.descripcion}</strong></div>)}
             {recordItems.length === 0 && <p className="muted-copy">No hay antecedentes clínicos capturados.</p>}
           </div>
           {adding && <form className="vet-antecedent-form" onSubmit={addAntecedent}>
-            <label className="vet-form-field">Tipo<select name="tipo"><option value="ALERGIA">Alergia</option><option value="ENFERMEDAD_CRONICA">Enfermedad crónica</option><option value="CIRUGIA_PREVIA">Cirugía previa</option></select></label>
+            <label className="vet-form-field">Tipo<select name="tipo"><option value="ALERGIA">Alergia</option><option value="ENFERMEDAD_CRONICA">Enfermedad crónica</option><option value="CIRUGIA_PREVIA">Cirugía previa</option><option value="VACUNA_PREVIA">Vacunas previas</option></select></label>
             <label className="vet-form-field">Descripción<input name="descripcion" placeholder="Describe el antecedente" required /></label>
-            <button className="primary-button" type="submit"><Save size={14} /> Guardar antecedente</button>
+            <button className="primary-button" type="submit"><Save size={16} /> Guardar antecedente</button>
           </form>}
           {notice && <p className="demo-notice" role="status">{notice}</p>}
         </VeterinarioPanel>
@@ -88,7 +90,7 @@ function isRecordedHistory(value) {
 }
 
 function antecedentLabel(type) {
-  return { ALERGIA: "ALERGIA", ENFERMEDAD_CRONICA: "ENFERMEDAD CRÓNICA", CIRUGIA_PREVIA: "CIRUGÍA PREVIA" }[type] ?? type;
+  return { ALERGIA: "ALERGIA", ENFERMEDAD_CRONICA: "ENFERMEDAD CRÓNICA", CIRUGIA_PREVIA: "CIRUGÍA PREVIA", VACUNA_PREVIA: "VACUNAS PREVIAS" }[type] ?? type;
 }
 
 function WeightChart({ values }) {

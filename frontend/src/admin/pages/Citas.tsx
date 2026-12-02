@@ -44,7 +44,7 @@ function DetalleCita({ citaId, onClose }: { citaId: number; onClose: () => void 
           {orden ? (
             <div className="rounded-lg border border-slate-200 p-3">
               <p>Orden #{orden.id}{orden.folio && <> · <span className="font-mono text-xs">{orden.folio}</span></>} · <b>{money(totalOrden(orden))}</b></p>
-              <Link to={`/admin/auditoria?tab=ordenes&q=${orden.folio ?? ''}`} className="mt-1 inline-flex items-center gap-1 text-xs text-brand-600 hover:underline"><ExternalLink size={12} /> Ver en auditoría de pagos</Link>
+              <Link to={`/admin/auditoria?tab=ordenes&q=${orden.folio ?? ''}`} className="mt-1 inline-flex items-center gap-1 text-xs text-brand-600 hover:underline"><ExternalLink size={16} /> Ver en auditoría de pagos</Link>
             </div>
           ) : <p className="text-slate-400">Aún no existe una orden asociada.</p>}
         </section>
@@ -65,11 +65,11 @@ function DetalleCita({ citaId, onClose }: { citaId: number; onClose: () => void 
                 <Field label="Consultorio"><select className={inputCls} value={idCons} onChange={(e) => setIdCons(Number(e.target.value))}>{consultorios.map((c) => <option key={c.id} value={c.id}>{c.nombre}{c.activo ? '' : ' (inactivo)'}</option>)}</select></Field>
               </div>
               {!sinCambio && (errores.length > 0
-                ? <ul className="mt-3 space-y-1 text-xs text-red-600">{errores.map((e) => <li key={e} className="flex gap-1.5"><AlertTriangle size={13} className="mt-0.5 shrink-0" />{e}</li>)}</ul>
-                : <p className="mt-3 flex items-center gap-1.5 text-xs text-emerald-600"><Check size={13} /> Disponibilidad validada: sin traslapes ni bloqueos.</p>)}
+                ? <ul className="mt-3 space-y-1 text-xs text-red-600">{errores.map((e) => <li key={e} className="flex gap-1.5"><AlertTriangle size={16} className="mt-0.5 shrink-0" />{e}</li>)}</ul>
+                : <p className="mt-3 flex items-center gap-1.5 text-xs text-emerald-600"><Check size={16} /> Disponibilidad validada: sin traslapes ni bloqueos.</p>)}
               <div className="mt-3 flex justify-end"><Button disabled={sinCambio || errores.length > 0} onClick={() => { reasignarCita(cita.id, idVet, idCons); toast('Cita reasignada.') }}>Reasignar</Button></div>
               <hr className="my-4" />
-              {!confirmando ? <Button variant="danger" onClick={() => setConfirmando(true)}><Ban size={14} /> Cancelar cita por contingencia</Button> : (
+              {!confirmando ? <Button variant="danger" onClick={() => setConfirmando(true)}><Ban size={16} /> Cancelar cita por contingencia</Button> : (
                 <div className="space-y-2">
                   <Field label="Motivo de la cancelación"><input className={inputCls} value={motivo} onChange={(e) => setMotivo(e.target.value)} /></Field>
                   <div className="flex gap-2"><Button variant="ghost" onClick={() => setConfirmando(false)}>Volver</Button><Button className="!bg-red-600 hover:!bg-red-700" disabled={!motivo.trim()} onClick={() => { cancelarCita(cita.id, motivo); toast('Cita cancelada.'); onClose() }}>Confirmar cancelación</Button></div>
@@ -121,6 +121,10 @@ function Tabla({ onOpen }: { onOpen: (id: number) => void }) {
         <Kpi label="Cancelación" value={`${total ? ((canc / total) * 100).toFixed(1) : '0.0'}%`} tone={canc ? 'red' : 'slate'} hint={`${canc} cancelada(s)`} />
       </div>
       <Card className="mb-4">
+        <div className="mb-3">
+          <h2 className="text-base font-semibold text-slate-900">Filtros y exportación a CSV</h2>
+          <p className="text-sm text-slate-500">Filtra las citas por fechas, veterinario, consultorio, servicio, estado o cliente. Los indicadores y la tabla se ajustan a tu selección, y el botón «Exportar CSV» descarga un archivo con exactamente las citas filtradas.</p>
+        </div>
         <div className="grid gap-3 md:grid-cols-4">
           <input type="date" className={inputCls} value={f.desde} onChange={(e) => set({ desde: e.target.value })} aria-label="Desde" />
           <input type="date" className={inputCls} value={f.hasta} onChange={(e) => set({ hasta: e.target.value })} aria-label="Hasta" />
@@ -131,7 +135,7 @@ function Tabla({ onOpen }: { onOpen: (id: number) => void }) {
           <select className={inputCls} value={f.estado} onChange={(e) => set({ estado: e.target.value })}><option value="">Todos los estados</option>{['PENDIENTE', 'EN_SALA_ESPERA', 'EN_ATENCION', 'FINALIZADA', 'CANCELADA'].map((e) => <option key={e} value={e}>{etiqueta(e)}</option>)}</select>
           <input className={inputCls} placeholder="Buscar cliente o mascota…" value={f.q} onChange={(e) => set({ q: e.target.value })} />
         </div>
-        <div className="mt-3 flex justify-end"><Button variant="secondary" onClick={exportar}><Download size={14} /> Exportar CSV</Button></div>
+        <div className="mt-3 flex justify-end"><Button variant="secondary" onClick={exportar}><Download size={16} /> Exportar CSV</Button></div>
       </Card>
       <Card>
         {total === 0 ? <Empty>Sin citas con esos filtros.</Empty> : (
@@ -150,7 +154,7 @@ function Tabla({ onOpen }: { onOpen: (id: number) => void }) {
                   <td className="px-3 py-2.5">{money(c.costo)}</td>
                   <td className="px-3 py-2.5"><Badge estado={c.estado} /></td>
                   <td className="px-3 py-2.5">{o ? <Badge estado={o.estado} /> : <span className="text-xs text-slate-400">Sin orden</span>}</td>
-                  <td className="px-3 py-2.5"><div className="flex gap-1"><Button variant="secondary" className="!px-2 !py-1" onClick={() => onOpen(c.id)}><Eye size={13} /> Ver</Button></div></td>
+                  <td className="px-3 py-2.5"><div className="flex gap-1"><Button variant="secondary" className="!px-2 !py-1" onClick={() => onOpen(c.id)}><Eye size={16} /> Ver</Button></div></td>
                 </tr>
               )
             })}

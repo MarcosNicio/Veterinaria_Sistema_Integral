@@ -21,8 +21,8 @@ export default function MisPagos() {
     <div className="interface-page">
       <PageHeader title="Mis pagos y recibos" description="Consulta el estado de tus órdenes y descarga los recibos disponibles." />
       <div className="payment-metrics">
-        <article><span className="metric-icon pending"><CreditCard size={17} /></span><div><small>Pendientes</small><strong>{resumen?.ordenesPendientes ?? "—"}</strong></div></article>
-        <article><span className="metric-icon paid"><ReceiptText size={17} /></span><div><small>Pagadas</small><strong>{resumen?.ordenesPagadas ?? "—"}</strong></div></article>
+        <article><span className="metric-icon pending"><CreditCard size={16} /></span><div><small>Pendientes</small><strong>{resumen?.ordenesPendientes ?? "—"}</strong></div></article>
+        <article><span className="metric-icon paid"><ReceiptText size={16} /></span><div><small>Pagadas</small><strong>{resumen?.ordenesPagadas ?? "—"}</strong></div></article>
         <article><span className="metric-icon total">$</span><div><small>Total del mes</small><strong>{resumen ? moneda(resumen.totalPagadoMesActual) : "—"}</strong></div></article>
       </div>
       <div className="filter-toolbar">

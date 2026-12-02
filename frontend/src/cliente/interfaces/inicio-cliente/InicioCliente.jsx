@@ -43,7 +43,7 @@ export default function InicioCliente() {
           <p>Revisa sus citas, vacunas y expediente cuando lo necesites.</p>
         </div>
         <div className="hero-next">
-          <span className="hero-paw"><PawPrint size={17} /></span>
+          <span className="hero-paw"><PawPrint size={16} /></span>
           <span className="hero-next-copy">
             <small>PRÓXIMA CITA</small><strong>{nextAppointment ? fechaHora(nextAppointment.fechaHoraInicio) : "Sin citas programadas"}</strong>
             {nextAppointment && <span>{nextAppointment.nombreMascota} · {nextAppointment.nombreServicio}</span>}
@@ -53,10 +53,10 @@ export default function InicioCliente() {
       </section>
 
       <section className="stats-grid" aria-label="Resumen de la cuenta">
-        <article className="stat-card"><div className="stat-top"><span className="stat-icon mint"><CalendarDays size={18} /></span></div><p className="stat-label">Citas próximas</p><strong className="stat-value">{upcomingAppointments.length}</strong><span className="stat-foot">programadas</span></article>
-        <article className="stat-card"><div className="stat-top"><span className="stat-icon peach"><MapPin size={18} /></span></div><p className="stat-label">Mascotas</p><strong className="stat-value">{mascotas.length}</strong><span className="stat-foot">activas a tu cuidado</span></article>
-        <article className="stat-card"><div className="stat-top"><span className="stat-icon amber"><Syringe size={18} /></span></div><p className="stat-label">Vacunas por revisar</p><strong className="stat-value">{vacunasPorRevisar.length}</strong><span className="stat-foot">próxima dosis</span></article>
-        <article className="stat-card"><div className="stat-top"><span className="stat-icon lilac"><CreditCard size={18} /></span></div><p className="stat-label">Pagos pendientes</p><strong className="stat-value">{moneda(resumen.saldoPendienteTotal)}</strong><span className="stat-foot">{resumen.ordenesPendientes} {resumen.ordenesPendientes === 1 ? "orden pendiente" : "órdenes pendientes"}</span></article>
+        <article className="stat-card"><div className="stat-top"><span className="stat-icon mint"><CalendarDays size={20} /></span></div><p className="stat-label">Citas próximas</p><strong className="stat-value">{upcomingAppointments.length}</strong><span className="stat-foot">programadas</span></article>
+        <article className="stat-card"><div className="stat-top"><span className="stat-icon peach"><MapPin size={20} /></span></div><p className="stat-label">Mascotas</p><strong className="stat-value">{mascotas.length}</strong><span className="stat-foot">activas a tu cuidado</span></article>
+        <article className="stat-card"><div className="stat-top"><span className="stat-icon amber"><Syringe size={20} /></span></div><p className="stat-label">Vacunas por revisar</p><strong className="stat-value">{vacunasPorRevisar.length}</strong><span className="stat-foot">próxima dosis</span></article>
+        <article className="stat-card"><div className="stat-top"><span className="stat-icon lilac"><CreditCard size={20} /></span></div><p className="stat-label">Pagos pendientes</p><strong className="stat-value">{moneda(resumen.saldoPendienteTotal)}</strong><span className="stat-foot">{resumen.ordenesPendientes} {resumen.ordenesPendientes === 1 ? "orden pendiente" : "órdenes pendientes"}</span></article>
       </section>
 
       <section className="pets-section">
@@ -98,7 +98,7 @@ export default function InicioCliente() {
           <Link className="appointment-row dashboard-appointment-row" key={appointment.idCita} to={`/cliente/citas/${appointment.idCita}`}>
             <div className="appointment-day"><strong>{new Date(appointment.fechaHoraInicio).toLocaleDateString("es-MX", { month: "short" }).replace(".", "").toUpperCase()}</strong><span>{new Date(appointment.fechaHoraInicio).getDate()}</span></div>
             <div className="appointment-row-detail"><strong>{appointment.nombreServicio}</strong><span>{appointment.nombreMascota} · {appointment.nombreVeterinario}</span></div>
-            <div className="appointment-row-time"><strong>{horaCorta(appointment.fechaHoraInicio)}</strong><span><MapPin size={12} /> {appointment.nombreConsultorio ?? "Por asignar"}</span></div>
+            <div className="appointment-row-time"><strong>{horaCorta(appointment.fechaHoraInicio)}</strong><span><MapPin size={16} /> {appointment.nombreConsultorio ?? "Por asignar"}</span></div>
             <StatusBadge status={appointment.estado} />
           </Link>
         ))}

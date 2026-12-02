@@ -31,7 +31,7 @@ function TipoModal({ tipo, onClose }: { tipo?: TipoConsultorio; onClose: () => v
   const [nombre, setNombre] = useState(tipo?.nombre ?? '')
   const [activo, setActivo] = useState(tipo?.activo ?? true)
   return (
-    <Modal title={tipo ? 'Editar tipo de consultorio' : 'Nuevo tipo de consultorio'} onClose={onClose}>
+    <Modal title={tipo ? 'Editar tipo de consulta' : 'Nuevo tipo de consulta'} onClose={onClose}>
       <div className="space-y-3"><Field label="Nombre"><input className={inputCls} value={nombre} onChange={(e) => setNombre(e.target.value)} /></Field><label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={activo} onChange={(e) => setActivo(e.target.checked)} /> Activo</label></div>
       <div className="mt-5 flex justify-end gap-2"><Button variant="ghost" onClick={onClose}>Cancelar</Button><Button disabled={!nombre.trim()} onClick={() => { saveTipo({ id: tipo?.id, nombre, activo }); toast('Tipo guardado.'); onClose() }}>Guardar</Button></div>
     </Modal>
@@ -71,8 +71,8 @@ export default function Clinica() {
 
   return (
     <>
-      <PageHeader title="Configuración Clínica" subtitle="Horarios generales, tipos de consultorio y salas físicas" actions={tab === 'tipos' ? <Button onClick={() => setMTipo({})}><Plus size={16} /> Nuevo tipo</Button> : tab === 'consultorios' ? <Button onClick={() => setMCons({})}><Plus size={16} /> Nuevo consultorio</Button> : undefined} />
-      <Tabs tabs={[{ id: 'horarios', label: 'Horarios de la clínica' }, { id: 'tipos', label: 'Tipos de consultorio' }, { id: 'consultorios', label: 'Consultorios físicos' }]} value={tab} onChange={setTab} />
+      <PageHeader title="Configuración Clínica" subtitle="Horarios generales, tipos de consulta y salas físicas" actions={tab === 'tipos' ? <Button onClick={() => setMTipo({})}><Plus size={16} /> Nuevo tipo</Button> : tab === 'consultorios' ? <Button onClick={() => setMCons({})}><Plus size={16} /> Nuevo consultorio</Button> : undefined} />
+      <Tabs tabs={[{ id: 'horarios', label: 'Horarios de la clínica' }, { id: 'tipos', label: 'Tipos de consulta' }, { id: 'consultorios', label: 'Consultorios físicos' }]} value={tab} onChange={setTab} />
       {tab === 'horarios' && (
         <Card>
           <Table head={['Día', 'Laborable', 'Apertura', 'Cierre', '', '']}>{horariosClinica.map((h) => <FilaHorario key={h.dia} h={h} />)}</Table>
@@ -87,7 +87,7 @@ export default function Clinica() {
                 <td className="px-3 py-3 font-medium">{t.nombre}</td>
                 <td className="px-3 py-3">{(() => { const de = consultorios.filter((c) => c.idTipo === t.id); const n = salasActivasDe(t.id).length; return de.length === 0 ? <span className="text-slate-400">Sin salas</span> : <button className="text-left text-brand-600 hover:underline" onClick={() => verSalas(t.id)}>{n} activa(s) · {de.length} en total</button> })()}</td>
                 <td className="px-3 py-3"><Pill tone={t.activo ? 'green' : 'slate'}>{t.activo ? 'Activo' : 'Inactivo'}</Pill></td>
-                <td className="px-3 py-3"><div className="flex justify-end gap-1"><Button variant="secondary" className="!px-2 !py-1" onClick={() => setMTipo({ t })}><Pencil size={13} /> Editar</Button>{t.activo ? <Button variant="danger" className="!px-2 !py-1" onClick={() => (salasActivasDe(t.id).length > 0 || serviciosActivosDe(t.id).length > 0 ? setBloqueo(t) : setBaja({ k: 'tipo', id: t.id, nombre: t.nombre }))}><Power size={13} /> Dar de baja</Button> : <Button variant="secondary" className="!px-2 !py-1" onClick={() => { toggleTipo(t.id); toast('Tipo reactivado.') }}>Reactivar</Button>}</div></td>
+                <td className="px-3 py-3"><div className="flex justify-end gap-1"><Button variant="secondary" className="!px-2 !py-1" onClick={() => setMTipo({ t })}><Pencil size={16} /> Editar</Button>{t.activo ? <Button variant="danger" className="!px-2 !py-1" onClick={() => (salasActivasDe(t.id).length > 0 || serviciosActivosDe(t.id).length > 0 ? setBloqueo(t) : setBaja({ k: 'tipo', id: t.id, nombre: t.nombre }))}><Power size={16} /> Dar de baja</Button> : <Button variant="secondary" className="!px-2 !py-1" onClick={() => { toggleTipo(t.id); toast('Tipo reactivado.') }}>Reactivar</Button>}</div></td>
               </tr>
             ))}
           </Table>
@@ -107,7 +107,7 @@ export default function Clinica() {
                 <td className="px-3 py-3 font-medium">{c.nombre}</td>
                 <td className="px-3 py-3"><Pill tone="sky">{tipos.find((t) => t.id === c.idTipo)?.nombre}</Pill></td>
                 <td className="px-3 py-3"><Pill tone={c.activo ? 'green' : 'slate'}>{c.activo ? 'Activo' : 'Inactivo'}</Pill></td>
-                <td className="px-3 py-3"><div className="flex justify-end gap-1"><Button variant="secondary" className="!px-2 !py-1" onClick={() => setMCons({ c })}><Pencil size={13} /> Editar</Button>{c.activo ? <Button variant="danger" className="!px-2 !py-1" onClick={() => setBaja({ k: 'cons', id: c.id, nombre: c.nombre })}><Power size={13} /> Dar de baja</Button> : <Button variant="secondary" className="!px-2 !py-1" onClick={() => { toggleConsultorio(c.id); toast('Consultorio reactivado.') }}>Reactivar</Button>}</div></td>
+                <td className="px-3 py-3"><div className="flex justify-end gap-1"><Button variant="secondary" className="!px-2 !py-1" onClick={() => setMCons({ c })}><Pencil size={16} /> Editar</Button>{c.activo ? <Button variant="danger" className="!px-2 !py-1" onClick={() => setBaja({ k: 'cons', id: c.id, nombre: c.nombre })}><Power size={16} /> Dar de baja</Button> : <Button variant="secondary" className="!px-2 !py-1" onClick={() => { toggleConsultorio(c.id); toast('Consultorio reactivado.') }}>Reactivar</Button>}</div></td>
               </tr>
             ))}
           </Table>
@@ -126,7 +126,7 @@ export default function Clinica() {
                 {salasActivasDe(bloqueo.id).map((c) => (
                   <li key={c.id} className="flex items-center justify-between gap-3 px-3 py-2 text-sm">
                     <span className="font-medium">{c.nombre}</span>
-                    <Button variant="danger" className="!px-2 !py-1" onClick={() => { toggleConsultorio(c.id); toast('Sala dada de baja.') }}><Power size={13} /> Dar de baja esta sala</Button>
+                    <Button variant="danger" className="!px-2 !py-1" onClick={() => { toggleConsultorio(c.id); toast('Sala dada de baja.') }}><Power size={16} /> Dar de baja esta sala</Button>
                   </li>
                 ))}
               </ul>

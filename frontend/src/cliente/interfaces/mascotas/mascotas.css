@@ -402,3 +402,11 @@
     float: none;
   }
 }
+
+.filter-toolbar { flex-wrap: wrap; gap: 12px; }
+.filter-search { display: inline-flex; align-items: center; gap: 8px; flex: 1 1 220px; max-width: 340px; height: 36px; padding: 0 12px; border: 1px solid #dbe5e4; border-radius: 9px; background: #fff; color: #819198; }
+.filter-search input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: #30464e; font: inherit; font-size: 10px; }
+
+.pet-modal-antecedentes { grid-column: 1 / -1; display: grid; gap: 10px; margin: 0; padding: 12px 14px; border: 1px solid #e3ecec; border-radius: 10px; }
+.pet-modal-antecedentes legend { padding: 0 6px; color: #168f8a; font-size: 10px; font-weight: 700; }
+.pet-modal-species-other { grid-column: 1 / -1; }

@@ -52,8 +52,8 @@ export default function Historial() {
                 <td className="px-3 py-3 font-semibold">{money(calcTotales(o.detalles).total)}</td>
                 <td className="px-3 py-3"><Badge estado={o.estado} /></td>
                 <td className="flex gap-1 px-3 py-3">
-                  <Button variant="secondary" className="!px-2 !py-1" onClick={() => setVer(o)}><Eye size={14} /> Detalle</Button>
-                  {o.estado === 'PAGADA' && <Button variant="secondary" className="!px-2 !py-1" onClick={() => setVer(o)}><Printer size={14} /> Recibo</Button>}
+                  <Button variant="secondary" className="!px-2 !py-1" onClick={() => setVer(o)}><Eye size={16} /> Detalle</Button>
+                  {o.estado === 'PAGADA' && <Button variant="secondary" className="!px-2 !py-1" onClick={() => setVer(o)}><Printer size={16} /> Recibo</Button>}
                   {o.estado === 'PENDIENTE_COBRO' && <Button variant="danger" className="!px-2 !py-1" onClick={() => setCancelar(o)}>Cancelar</Button>}
                 </td>
               </tr>

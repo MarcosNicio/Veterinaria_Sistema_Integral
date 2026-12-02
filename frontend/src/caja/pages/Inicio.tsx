@@ -30,7 +30,7 @@ export default function Inicio() {
       <div className="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
         {kpis.map((k) => (
           <div key={k.label} className="flex items-center gap-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-            <span className={`rounded-lg p-3 ${k.color}`}><k.icon size={22} /></span>
+            <span className={`rounded-lg p-3 ${k.color}`}><k.icon size={24} /></span>
             <div><p className="text-xs text-slate-500">{k.label}</p><p className="text-2xl font-bold">{k.valor}</p></div>
           </div>
         ))}

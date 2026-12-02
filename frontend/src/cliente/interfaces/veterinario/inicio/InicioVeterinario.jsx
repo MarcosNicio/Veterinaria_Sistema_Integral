@@ -23,7 +23,7 @@ export default function InicioVeterinario() {
       <VeterinarioPageHeader
         title="Mi jornada"
         description={`Resumen operativo de hoy · ${dateLabel(today, { weekday: "long", day: "numeric", month: "long", year: "numeric" })}`}
-        action={<Link className="primary-button" to="/veterinario/agenda"><CalendarDays size={15} /> Ver mi agenda</Link>}
+        action={<Link className="primary-button" to="/veterinario/agenda"><CalendarDays size={16} /> Ver mi agenda</Link>}
       />
 
       <section className="vet-stat-grid" aria-label="Resumen de la jornada">
@@ -56,7 +56,7 @@ export default function InicioVeterinario() {
               </article>
             );
           }) : <p className="empty-state">No hay pacientes listos para atención en este momento.</p>}
-          <div className="vet-clinical-alert info"><Activity size={15} /><span>El registro de llegada y los cambios de estado son responsabilidad de recepción. Aquí abres la atención clínica.</span></div>
+          <div className="vet-clinical-alert info"><Activity size={16} /><span>El registro de llegada y los cambios de estado son responsabilidad de recepción. Aquí abres la atención clínica.</span></div>
         </VeterinarioPanel>
 
         <div className="vet-aside-column">

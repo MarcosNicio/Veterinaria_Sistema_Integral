@@ -53,8 +53,8 @@ export default function TicketModal({ orden, cambio = 0, onClose, titulo }: { or
 
       {orden.folioRecibo && (
         <div className="mt-5 flex flex-wrap justify-center gap-2">
-          <Button onClick={() => window.print()}><Printer size={15} /> Imprimir ticket</Button>
-          <Button variant="secondary" onClick={() => descargarPdf(`/api/pagos/${orden.pagos[orden.pagos.length - 1].id}/pdf`, `recibo-${orden.folioRecibo}.pdf`).catch(() => window.print())}><Download size={15} /> Descargar PDF</Button>
+          <Button onClick={() => window.print()}><Printer size={16} /> Imprimir ticket</Button>
+          <Button variant="secondary" onClick={() => descargarPdf(`/api/pagos/${orden.pagos[orden.pagos.length - 1].id}/pdf`, `recibo-${orden.folioRecibo}.pdf`).catch(() => window.print())}><Download size={16} /> Descargar PDF</Button>
           
         </div>
       )}

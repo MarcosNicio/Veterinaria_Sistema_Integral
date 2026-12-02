@@ -70,8 +70,8 @@ export default function MiPerfil() {
     <div className="interface-page">
       <PageHeader title="Mi perfil y seguridad" description="Actualiza tus datos y administra la seguridad de tu cuenta." />
       <nav className="module-tabs">
-        <button className={tab === "datos" ? "module-tab-active" : ""} onClick={() => { setTab("datos"); setMessage(""); }} type="button"><UserRound size={14} /> Datos personales</button>
-        <button className={tab === "seguridad" ? "module-tab-active" : ""} onClick={() => { setTab("seguridad"); setMessage(""); }} type="button"><ShieldCheck size={14} /> Seguridad</button>
+        <button className={tab === "datos" ? "module-tab-active" : ""} onClick={() => { setTab("datos"); setMessage(""); }} type="button"><UserRound size={16} /> Datos personales</button>
+        <button className={tab === "seguridad" ? "module-tab-active" : ""} onClick={() => { setTab("seguridad"); setMessage(""); }} type="button"><ShieldCheck size={16} /> Seguridad</button>
         <Link to="/cliente/perfil/responsables">Responsables extra</Link>
       </nav>
       {tab === "datos" ? (

@@ -88,7 +88,7 @@ export default function AgendarModal({ cita, onClose }: { cita?: Cita; onClose: 
       <ol className="mb-5 flex items-center gap-2 text-xs font-medium">
         {['Cliente y mascota', 'Servicio', 'Fecha y disponibilidad'].map((t, i) => (
           <li key={t} className={`flex items-center gap-1.5 rounded-full px-3 py-1 ${paso === i + 1 ? 'bg-brand-600 text-white' : paso > i + 1 ? 'bg-brand-100 text-brand-700' : 'bg-slate-100 text-slate-500'}`}>
-            {paso > i + 1 ? <Check size={12} /> : i + 1}. {t}
+            {paso > i + 1 ? <Check size={16} /> : i + 1}. {t}
           </li>
         ))}
       </ol>

@@ -11,12 +11,12 @@ import {
   PawPrint,
   UserRound,
 } from "lucide-react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { api } from "../../api/client.js";
 import { useApi } from "../../api/useApi.js";
 import { edadTexto, hoyISO, moneda, pesoTexto, textoError } from "../../api/format.js";
 import { useAuth } from "../../auth/AuthContext.jsx";
-import { PetAvatar, StatusBadge } from "../../components/InterfazUI.jsx";
+import { Modal, PetAvatar, StatusBadge } from "../../components/InterfazUI.jsx";
 import "./citas.css";
 
 const appointmentSteps = ["Configurar cita", "Confirmar y notas"];
@@ -39,7 +39,7 @@ export default function AgendarCita() {
     return (
       <div className="interface-page appointment-create-page">
         <section className="ui-panel wizard-confirmation">
-          <span><PawPrint size={25} /></span>
+          <span><PawPrint size={24} /></span>
           <h2>Aún no tienes mascotas registradas</h2>
           <p>Registra a tu primera mascota para poder agendar una cita.</p>
           <Link className="primary-button" to="/cliente/mascotas/nueva">Registrar mascota</Link>
@@ -50,8 +50,18 @@ export default function AgendarCita() {
   return <Asistente {...datos} />;
 }
 
+// Precio de un servicio para una mascota: tarifa de su especie y peso (mínimo incluido, máximo excluido) o, si no hay, el precio base
+function precioPara(servicio, mascota) {
+  const peso = Number(mascota.pesoActualKg);
+  if (mascota.pesoActualKg == null || !(peso > 0)) return { monto: servicio.precioBase, porPeso: false };
+  const tarifa = (servicio.tarifas ?? []).find((t) =>
+    t.especie?.toLowerCase() === mascota.especie?.toLowerCase() && peso >= Number(t.pesoMinKg) && peso < Number(t.pesoMaxKg));
+  return tarifa ? { monto: tarifa.precioCalculado, porPeso: true } : { monto: servicio.precioBase, porPeso: false };
+}
+
 function Asistente({ mascotas, servicios, veterinarios }) {
   const [params] = useSearchParams();
+  const navigate = useNavigate();
   const [step, setStep] = useState(1);
   const [petId, setPetId] = useState(mascotas[0].idMascota);
   const [serviceId, setServiceId] = useState(() => {
@@ -129,23 +139,9 @@ function Asistente({ mascotas, servicios, veterinarios }) {
     }
   }
 
-  if (creada) {
-    return (
-      <div className="interface-page appointment-create-page">
-        <section className="ui-panel wizard-confirmation">
-          <span><Check size={25} /></span>
-          <h2>Cita agendada</h2>
-          <p>{creada.nombreServicio} para {creada.nombreMascota} con {creada.nombreVeterinario}.</p>
-          <p>Consultorio: {creada.nombreConsultorio ?? "Por asignar en recepción"} · Costo estimado {moneda(creada.costoEstimado)}</p>
-          <Link className="primary-button" to={`/cliente/citas/${creada.idCita}`}>Ver detalle de la cita</Link>
-        </section>
-      </div>
-    );
-  }
-
   return (
     <div className="interface-page appointment-create-page">
-      <Link className="appointment-back-link" to="/cliente/citas"><ArrowLeft size={14} /> Volver a Mis citas</Link>
+      <Link className="appointment-back-link" to="/cliente/citas"><ArrowLeft size={16} /> Volver a Mis citas</Link>
       <div className="appointment-page-heading">
         <h1>Agendar nueva cita</h1>
         <p>Revisa los detalles de tu visita y agrega notas opcionales antes de confirmar.</p>
@@ -157,7 +153,7 @@ function Asistente({ mascotas, servicios, veterinarios }) {
           const complete = number < step;
           return (
             <li className={number <= step ? "active" : ""} key={label}>
-              <span>{complete ? <Check size={14} /> : number}</span>
+              <span>{complete ? <Check size={16} /> : number}</span>
               <strong>{number}. {label}</strong>
               {index === 0 && <i aria-hidden="true" />}
             </li>
@@ -181,8 +177,18 @@ function Asistente({ mascotas, servicios, veterinarios }) {
             <label className="appointment-config-field">
               <span>Servicio</span>
               <select value={serviceId} onChange={(event) => setServiceId(Number(event.target.value))}>
-                {servicios.map((item) => <option key={item.idServicio} value={item.idServicio}>{item.nombre} · {item.duracionMinutos} min · {moneda(item.precioBase)}</option>)}
+                {servicios.map((item) => <option key={item.idServicio} value={item.idServicio}>{item.nombre} · {item.duracionMinutos} min · {moneda(precioPara(item, pet).monto)}</option>)}
               </select>
+              <small className="muted-copy">Precios calculados para {pet.nombre} ({pet.especie}{pet.pesoActualKg != null ? ` · ${pesoTexto(pet.pesoActualKg)}` : ", sin peso registrado"}). Pueden variar si cambia su peso.</small>
+              {service && (
+                <div className="service-option-card" aria-live="polite">
+                  <strong>{service.nombre}</strong>
+                  <span>Categoría: {service.nombreCategoria ?? "General"}</span>
+                  <span>Duración aproximada: {service.duracionMinutos} min</span>
+                  <span>Precio para {pet.nombre}: <b>{moneda(precioPara(service, pet).monto)}</b>{precioPara(service, pet).porPeso ? " (según su peso)" : " (precio base)"}</span>
+                  {service.descripcion && <small>{service.descripcion}</small>}
+                </div>
+              )}
             </label>
             <label className="appointment-config-field">
               <span>Veterinario</span>
@@ -203,7 +209,7 @@ function Asistente({ mascotas, servicios, veterinarios }) {
               ))}</div>
             </fieldset>
             <button className="primary-button appointment-config-continue" disabled={!slot || !service || !vet} onClick={() => setStep(2)} type="button">
-              Revisar cita <ArrowRight size={15} />
+              Revisar cita <ArrowRight size={16} />
             </button>
           </section>
           <aside className="ui-panel appointment-config-summary">
@@ -288,7 +294,7 @@ function Asistente({ mascotas, servicios, veterinarios }) {
             <div className="appointment-cost-total"><span>Costo estimado</span><strong>{costo}</strong></div>
             <div className="appointment-payment-note">
               <Info size={16} />
-              <p>Al finalizar la consulta podrás liquidar tu orden en recepción o en línea desde Mis pagos. El monto final puede ajustarse si se requieren insumos o medicamentos adicionales.</p>
+              <p>Al finalizar la consulta podrás liquidar tu orden en recepción o en línea desde Mis pagos. El costo depende de la especie y el peso de tu mascota, y el monto final puede ajustarse si se requieren insumos o medicamentos adicionales.</p>
             </div>
             <div className="appointment-reminder-note">
               <Bell size={16} />
@@ -296,11 +302,20 @@ function Asistente({ mascotas, servicios, veterinarios }) {
             </div>
             {errorEnvio && <p className="demo-notice" role="alert">{errorEnvio}</p>}
             <div className="appointment-review-actions">
-              <button className="secondary-button" onClick={() => setStep(1)} type="button"><ArrowLeft size={14} /> Anterior</button>
+              <button className="secondary-button" onClick={() => setStep(1)} type="button"><ArrowLeft size={16} /> Anterior</button>
               <button className="primary-button" disabled={enviando} onClick={confirmar} type="button">{enviando ? "Agendando…" : "Confirmar cita"}</button>
             </div>
           </aside>
         </div>
+      )}
+      {creada && (
+        <Modal title="Cita agendada con éxito" cerrarConFondo={false}>
+          <p><strong>{creada.nombreServicio}</strong> para <strong>{creada.nombreMascota}</strong> con {creada.nombreVeterinario}.</p>
+          <p className="muted-copy">{new Date(creada.fechaHoraInicio).toLocaleDateString("es-MX", { dateStyle: "long" })} · {hora12(creada.fechaHoraInicio.slice(11, 16))} · Consultorio: {creada.nombreConsultorio ?? "Por asignar en recepción"} · Costo estimado {moneda(creada.costoEstimado)}</p>
+          <div className="client-modal-actions">
+            <button className="primary-button" onClick={() => navigate("/cliente/citas", { replace: true })} type="button">Aceptar</button>
+          </div>
+        </Modal>
       )}
     </div>
   );

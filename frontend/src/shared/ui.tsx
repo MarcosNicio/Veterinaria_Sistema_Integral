@@ -1,3 +1,4 @@
+import { ConCarga } from './CargaVista'
 import { X } from 'lucide-react'
 import type { ButtonHTMLAttributes, ReactNode } from 'react'
 import type { EstadoCita, EstadoOrden } from '../caja/types'
@@ -67,9 +68,9 @@ export function Modal({ title, onClose, children, wide = false }: { title: strin
       <div className={`max-h-[90vh] w-full overflow-auto rounded-2xl bg-white shadow-xl ${wide ? 'max-w-2xl' : 'max-w-lg'}`} onClick={(e) => e.stopPropagation()}>
         <header className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
           <h2 className="text-lg font-semibold">{title}</h2>
-          <button onClick={onClose} aria-label="Cerrar" className="rounded p-1 text-slate-500 hover:bg-slate-100"><X size={18} /></button>
+          <button onClick={onClose} aria-label="Cerrar" className="rounded p-1 text-slate-500 hover:bg-slate-100"><X size={20} /></button>
         </header>
-        <div className="p-5">{children}</div>
+        <div className="p-5"><ConCarga>{children}</ConCarga></div>
       </div>
     </div>
   )
@@ -135,7 +136,7 @@ export function Drawer({ title, onClose, children }: { title: string; onClose: (
       <aside className="h-full w-full max-w-xl overflow-auto bg-white shadow-2xl" onClick={(e) => e.stopPropagation()}>
         <header className="sticky top-0 flex items-center justify-between border-b border-slate-100 bg-white px-5 py-4">
           <h2 className="text-lg font-semibold">{title}</h2>
-          <button onClick={onClose} aria-label="Cerrar" className="rounded p-1 text-slate-500 hover:bg-slate-100"><X size={18} /></button>
+          <button onClick={onClose} aria-label="Cerrar" className="rounded p-1 text-slate-500 hover:bg-slate-100"><X size={20} /></button>
         </header>
         <div className="p-5">{children}</div>
       </aside>

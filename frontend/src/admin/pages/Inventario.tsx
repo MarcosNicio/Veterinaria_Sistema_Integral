@@ -16,7 +16,15 @@ function ProductoModal({ producto, onClose }: { producto?: Producto; onClose: ()
   const toast = useToast()
   const [f, setF] = useState({ sku: producto?.sku ?? '', nombre: producto?.nombre ?? '', tipo: (producto?.tipo ?? 'TIENDA') as TipoProducto, unidad: producto?.unidad ?? 'pieza', precio: String(producto?.precio ?? ''), stockMinimo: String(producto?.stockMinimo ?? 0), activo: producto?.activo ?? true })
   const skuDuplicado = productos.some((p) => p.sku.toLowerCase() === f.sku.trim().toLowerCase() && p.id !== producto?.id)
-  const valido = f.sku.trim() && f.nombre.trim() && f.unidad.trim() && f.precio !== '' && Number(f.precio) >= 0 && Number(f.stockMinimo) >= 0 && !skuDuplicado
+  // Stock mínimo coherente: entero entre 0 y 10 000 (el backend aplica el mismo tope) y no absurdamente mayor al stock actual
+  const minimo = Number(f.stockMinimo)
+  const stockAct = producto?.stockActual ?? 0
+  const errorMin = f.stockMinimo === '' || !Number.isInteger(minimo) || minimo < 0 ? 'El stock mínimo debe ser un entero de 0 o más.'
+    : minimo > 10000 ? 'El stock mínimo no puede ser mayor a 10 000 unidades.'
+    : stockAct > 0 && minimo > stockAct * 20 ? `El stock mínimo (${minimo}) es desproporcionado frente al stock actual (${stockAct}) y generaría falsas alertas de stock bajo.`
+    : ''
+  const stockMinOk = !errorMin
+  const valido = f.sku.trim() && f.nombre.trim() && f.unidad.trim() && f.precio !== '' && Number(f.precio) >= 0 && stockMinOk && !skuDuplicado
   return (
     <Modal title={producto ? 'Editar producto' : 'Nuevo producto'} onClose={onClose} wide>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -25,9 +33,9 @@ function ProductoModal({ producto, onClose }: { producto?: Producto; onClose: ()
         <div className="sm:col-span-2"><Field label="Nombre"><input className={inputCls} value={f.nombre} onChange={(e) => setF({ ...f, nombre: e.target.value })} /></Field></div>
         <Field label="Unidad de medida"><input className={inputCls} value={f.unidad} onChange={(e) => setF({ ...f, unidad: e.target.value })} /></Field>
         <Field label="Precio unitario (MXN)"><input type="number" min="0" step="0.01" className={inputCls} value={f.precio} onChange={(e) => setF({ ...f, precio: e.target.value })} /></Field>
-        <Field label="Stock mínimo"><input type="number" min="0" className={inputCls} value={f.stockMinimo} onChange={(e) => setF({ ...f, stockMinimo: e.target.value })} /></Field>
+        <Field label="Stock mínimo"><input type="number" min="0" max="10000" step="1" className={inputCls} value={f.stockMinimo} onChange={(e) => setF({ ...f, stockMinimo: e.target.value })} />{errorMin && <span className="mt-1 block text-xs text-red-600" role="alert">{errorMin}</span>}</Field>
         <Field label="Stock actual">
-          <div className="flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-100 px-3 py-2 text-sm text-slate-500"><Lock size={13} /> {producto ? producto.stockActual : 0} · solo vía Entrada / Ajuste</div>
+          <div className="flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-100 px-3 py-2 text-sm text-slate-500"><Lock size={16} /> {producto ? producto.stockActual : 0} · solo vía Ajuste (inventario físico)</div>
         </Field>
         <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={f.activo} onChange={(e) => setF({ ...f, activo: e.target.checked })} /> Producto activo</label>
       </div>
@@ -41,27 +49,33 @@ function ProductoModal({ producto, onClose }: { producto?: Producto; onClose: ()
 function MovimientoModal({ producto, onClose }: { producto: Producto; onClose: () => void }) {
   const { registrarMovimiento } = useAdmin()
   const toast = useToast()
-  const [tipo, setTipo] = useState<'ENTRADA' | 'AJUSTE'>('ENTRADA')
+  const [sentido, setSentido] = useState<'ENTRADA' | 'SALIDA'>('ENTRADA')
   const [cantidad, setCantidad] = useState('')
   const [ref, setRef] = useState('')
   const n = Number(cantidad)
-  const resultante = producto.stockActual + (Number.isFinite(n) ? n : 0)
+  const valida = Number.isInteger(n) && n > 0
+  const delta = valida ? (sentido === 'ENTRADA' ? n : -n) : 0
+  const resultante = producto.stockActual + delta
   const errores: string[] = []
-  if (!cantidad || n === 0 || !Number.isFinite(n)) errores.push('Captura una cantidad distinta de cero.')
-  if (tipo === 'ENTRADA' && n < 0) errores.push('Una entrada debe ser positiva.')
-  if (resultante < 0) errores.push('El ajuste dejaría el stock en negativo.')
-  if (!ref.trim()) errores.push('La referencia (factura, lote o motivo) es obligatoria.')
+  if (!valida) errores.push('Captura una cantidad entera mayor a cero.')
+  if (resultante < 0) errores.push('La salida dejaría el stock en negativo.')
+  if (!ref.trim()) errores.push('El motivo o referencia (conteo, merma, factura) es obligatorio.')
   return (
-    <Modal title={`Entrada / Ajuste · ${producto.nombre}`} onClose={onClose}>
+    <Modal title={`Ajuste (inventario físico) · ${producto.nombre}`} onClose={onClose}>
       <div className="space-y-3">
-        <div className="flex gap-2">{(['ENTRADA', 'AJUSTE'] as const).map((t) => <button key={t} onClick={() => setTipo(t)} className={`flex-1 rounded-lg border px-3 py-2 text-sm font-medium ${tipo === t ? 'border-brand-600 bg-brand-50 text-brand-700' : 'border-slate-300'}`}>{t === 'ENTRADA' ? 'Entrada (compra)' : 'Ajuste (inventario físico)'}</button>)}</div>
-        <Field label={tipo === 'ENTRADA' ? `Cantidad recibida (${producto.unidad})` : `Diferencia (+/−) en ${producto.unidad}`}><input type="number" className={inputCls} value={cantidad} onChange={(e) => setCantidad(e.target.value)} /></Field>
-        <Field label={tipo === 'ENTRADA' ? 'Referencia (factura / lote)' : 'Motivo del ajuste'}><input className={inputCls} value={ref} onChange={(e) => setRef(e.target.value)} /></Field>
+        <Field label="Tipo de ajuste">
+          <select className={inputCls} value={sentido} onChange={(e) => setSentido(e.target.value as 'ENTRADA' | 'SALIDA')}>
+            <option value="ENTRADA">Entrada (suma al stock)</option>
+            <option value="SALIDA">Salida (resta del stock)</option>
+          </select>
+        </Field>
+        <Field label={`Cantidad (${producto.unidad})`}><input type="number" min="1" step="1" className={inputCls} value={cantidad} onChange={(e) => setCantidad(e.target.value)} /></Field>
+        <Field label="Motivo o referencia"><input className={inputCls} placeholder="Conteo físico, merma, factura, lote…" value={ref} onChange={(e) => setRef(e.target.value)} /></Field>
         <p className="rounded-lg bg-slate-50 p-3 text-sm">Stock actual <b>{producto.stockActual}</b> → resultante <b className={resultante < 0 ? 'text-red-600' : 'text-emerald-600'}>{resultante}</b></p>
-        <p className="text-xs text-slate-500">Se registrará en el Kardex con tu usuario y la fecha actual.</p>
+        <p className="text-xs text-slate-500">Se registrará en el Kardex como ajuste, con tu usuario y la fecha actual.</p>
       </div>
       {errores.length > 0 && cantidad !== '' && <ul className="mt-3 list-disc pl-5 text-xs text-red-600">{errores.map((e) => <li key={e}>{e}</li>)}</ul>}
-      <div className="mt-5 flex justify-end gap-2"><Button variant="ghost" onClick={onClose}>Cancelar</Button><Button disabled={errores.length > 0} onClick={() => { registrarMovimiento({ idProducto: producto.id, tipo, cantidad: n, referencia: ref }); toast('Movimiento registrado en el Kardex.'); onClose() }}>Registrar</Button></div>
+      <div className="mt-5 flex justify-end gap-2"><Button variant="ghost" onClick={onClose}>Cancelar</Button><Button disabled={errores.length > 0} onClick={() => { registrarMovimiento({ idProducto: producto.id, tipo: 'AJUSTE', cantidad: delta, referencia: ref }); toast('Ajuste registrado en el Kardex.'); onClose() }}>Registrar</Button></div>
     </Modal>
   )
 }
@@ -93,7 +107,7 @@ function Kardex() {
           <input type="date" className={inputCls} value={desde} onChange={(e) => { setDesde(e.target.value); setPage(1) }} aria-label="Desde" />
           <input type="date" className={inputCls} value={hasta} onChange={(e) => { setHasta(e.target.value); setPage(1) }} aria-label="Hasta" />
         </div>
-        <div className="mt-3 flex justify-between text-xs text-slate-500"><span>{lista.length} movimiento(s)</span><button className="flex items-center gap-1 text-brand-600 hover:underline" onClick={() => descargarCSV('kardex.csv', [['Fecha', 'SKU', 'Producto', 'Tipo', 'Cantidad', 'Referencia', 'Usuario'], ...lista.map((m) => [m.fecha, nombreP(m.idProducto)?.sku ?? '', nombreP(m.idProducto)?.nombre ?? '', m.tipo, m.cantidad, m.referencia, nombreU(m.idUsuario)])])}><Download size={13} /> Exportar CSV</button></div>
+        <div className="mt-3 flex justify-between text-xs text-slate-500"><span>{lista.length} movimiento(s)</span><button className="flex items-center gap-1 text-brand-600 hover:underline" onClick={() => descargarCSV('kardex.csv', [['Fecha', 'SKU', 'Producto', 'Tipo', 'Cantidad', 'Referencia', 'Usuario'], ...lista.map((m) => [m.fecha, nombreP(m.idProducto)?.sku ?? '', nombreP(m.idProducto)?.nombre ?? '', m.tipo, m.cantidad, m.referencia, nombreU(m.idUsuario)])])}><Download size={16} /> Exportar CSV</button></div>
       </Card>
       <Card>
         {lista.length === 0 ? <Empty>Sin movimientos con esos filtros.</Empty> : (
@@ -162,9 +176,9 @@ export default function Inventario() {
                       <td className="px-3 py-3"><Pill tone={p.stockActual === 0 ? 'red' : bajoStock ? 'amber' : 'green'}>{p.stockActual}</Pill><span className="ml-1 text-xs text-slate-400">mín. {p.stockMinimo}</span></td>
                       <td className="px-3 py-3"><Pill tone={p.activo ? 'green' : 'slate'}>{p.activo ? 'Activo' : 'Inactivo'}</Pill></td>
                       <td className="px-3 py-3"><div className="flex justify-end gap-1">
-                        <Button variant="secondary" className="!px-2 !py-1" onClick={() => setMov(p)}><PackagePlus size={13} /> Entrada/Ajuste</Button>
-                        <Button variant="secondary" className="!px-2 !py-1" onClick={() => setModal({ p })}><Pencil size={13} /></Button>
-                        {p.activo ? <Button variant="danger" className="!px-2 !py-1" onClick={() => setBaja(p)}><Power size={13} /></Button> : <Button variant="secondary" className="!px-2 !py-1" onClick={() => { toggleProducto(p.id); toast('Producto reactivado.') }}>Reactivar</Button>}
+                        <Button variant="secondary" className="!px-2 !py-1" onClick={() => setMov(p)}><PackagePlus size={16} /> Ajuste (inventario físico)</Button>
+                        <Button variant="secondary" className="!px-2 !py-1" onClick={() => setModal({ p })}><Pencil size={16} /></Button>
+                        {p.activo ? <Button variant="danger" className="!px-2 !py-1" onClick={() => setBaja(p)}><Power size={16} /></Button> : <Button variant="secondary" className="!px-2 !py-1" onClick={() => { toggleProducto(p.id); toast('Producto reactivado.') }}>Reactivar</Button>}
                       </div></td>
                     </tr>
                   )

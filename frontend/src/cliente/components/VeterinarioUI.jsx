@@ -21,5 +21,5 @@ export function AlertaClinica({ children, tone = "warning" }) {
 }
 
 export function EmptyPatients({ children = "No hay pacientes para mostrar." }) {
-  return <div className="vet-empty-state"><PawPrint size={21} /><p>{children}</p></div>;
+  return <div className="vet-empty-state"><PawPrint size={20} /><p>{children}</p></div>;
 }

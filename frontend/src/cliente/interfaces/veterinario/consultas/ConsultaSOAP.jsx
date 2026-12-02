@@ -59,7 +59,7 @@ export default function ConsultaSOAP() {
           <label className="vet-form-field">O · Objetivo<textarea disabled={isReadOnly} name="objetivo" onChange={update} placeholder="Hallazgos de la exploración física" required value={values.objetivo ?? ""} /></label>
           <label className="vet-form-field">A · Análisis / diagnóstico<textarea disabled={isReadOnly} name="diagnostico" onChange={update} placeholder="Impresión clínica y diagnóstico" required value={values.diagnostico ?? ""} /></label>
           <label className="vet-form-field">P · Plan terapéutico<textarea disabled={isReadOnly} name="plan" onChange={update} placeholder="Tratamiento, cuidados y seguimiento" required value={values.plan ?? ""} /></label>
-          {!isReadOnly && <div className="vet-soap-actions"><button className="secondary-button" type="submit"><Save size={14} /> Guardar borrador</button></div>}
+          {!isReadOnly && <div className="vet-soap-actions"><button className="secondary-button" type="submit"><Save size={16} /> Guardar borrador</button></div>}
         </form>
         {notice && <p className="demo-notice" role="status">{notice}</p>}
       </VeterinarioPanel>
@@ -72,7 +72,7 @@ export default function ConsultaSOAP() {
         <VeterinarioPanel title="Datos de la cita">
           <div className="vet-appointment-details"><span>Servicio<strong>{appointment.servicio}</strong></span><span>Responsable<strong>{appointment.propietario}</strong></span><span>Consultorio<strong>{appointment.consultorio}</strong></span><span>Hora<strong>{appointment.hora} · {appointment.duracionMinutos} min</strong></span></div>
         </VeterinarioPanel>
-        <div className="vet-clinical-alert info"><ShieldAlert size={15} /><span>Revisa alergias y antecedentes antes de indicar tratamientos.</span></div>
+        <div className="vet-clinical-alert info"><ShieldAlert size={16} /><span>Revisa alergias y antecedentes antes de indicar tratamientos.</span></div>
       </aside>
     </div>
   );
