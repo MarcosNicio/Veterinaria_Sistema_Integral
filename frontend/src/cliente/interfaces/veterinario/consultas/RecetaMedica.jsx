@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Plus } from "lucide-react";
 import { useOutletContext } from "react-router-dom";
+import { formatoTelefono } from "../../../api/format.js";
 import { useVeterinarioData } from "../../../contexts/VeterinarioDataContext.jsx";
 import { AlertaClinica, AnimalAvatar, VeterinarioPanel } from "../../../components/VeterinarioUI.jsx";
 
@@ -82,8 +83,18 @@ export default function RecetaMedica() {
         </form>
       </VeterinarioPanel>
       <VeterinarioPanel title="Paciente y prescriptor">
-        <div className="vet-patient-card-head"><AnimalAvatar patient={patient} size="small" /><span><strong>{patient.nombre} · {patient.edad}</strong><small>{patient.propietario} · {patient.telefono}</small></span></div>
-        <div className="vet-prescriber-facts"><span>Profesional<strong>{profile.nombre}</strong></span><span>Cédula<strong>{profile.cedula}</strong></span><span>Fecha<strong>{new Date().toLocaleDateString("es-MX")}</strong></span></div>
+        <div className="vet-patient-card-head">
+          <AnimalAvatar patient={patient} size="small" />
+          <span>
+            <strong>{patient.nombre} · {patient.edad}</strong>
+            <small>{patient.propietario} · {formatoTelefono(patient.telefono)}</small>
+          </span>
+        </div>
+        <div className="vet-prescriber-facts">
+          <span>Profesional<strong>{profile.nombre}</strong></span>
+          <span>Cédula<strong>{profile.cedula}</strong></span>
+          <span>Fecha<strong>{new Date().toLocaleDateString("es-MX", { day: "numeric", month: "short", year: "numeric" })}</strong></span>
+        </div>
         <p className="muted-copy">El PDF de la receta estará disponible en el expediente del paciente una vez finalizada la consulta.</p>
       </VeterinarioPanel>
     </div>

@@ -143,7 +143,12 @@
 .vet-patient-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 13px; }
 .vet-patient-card { display: grid; gap: 12px; }
 .vet-patient-card-head { display: flex; align-items: center; gap: 10px; }
-.vet-patient-card-head > span:nth-child(2) { display: grid; flex: 1; gap: 4px; }
+.vet-patient-card-head > span:nth-child(2) { display: grid; flex: 1; min-width: 0; gap: 4px; }
+.vet-patient-card-head > span:nth-child(2) strong { color: #344a52; font: 700 11px "Manrope", sans-serif; }
+.vet-patient-card-head > span:nth-child(2) small { color: #819198; font-size: 8.5px; line-height: 1.45; }
+.vet-prescriber-facts { display: grid; gap: 9px; margin: 14px 0; padding: 12px 0; border-top: 1px solid #edf1f2; border-bottom: 1px solid #edf1f2; }
+.vet-prescriber-facts > span { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; color: #819198; font-size: 8.5px; }
+.vet-prescriber-facts strong { color: #344a52; font-size: 9.5px; font-weight: 600; text-align: right; word-break: break-word; }
 .vet-patient-card h2 { margin: 0; color: #344a52; font: 700 12px "Manrope", sans-serif; }
 .vet-patient-card p { margin: 0; color: #819198; font-size: 8px; }
 .vet-card-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding-top: 10px; border-top: 1px solid #edf1f2; }
